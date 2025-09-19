@@ -71,14 +71,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
       return false; // No duplicate
     } catch (e) {
       debugPrint('❌ Error checking part number: $e');
-      // Optionally, show a warning but allow proceeding
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Warning: Could not verify part number. Proceeding anyway.'),
           backgroundColor: Colors.orange,
         ),
       );
-      return false; // Allow add on error
+      return false;
     }
   }
 
@@ -344,7 +343,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 Text(
                   'Parts',
                   style: TextStyle(
-                    color: Color(0xFF0D141C),
+                    color: Colors.black,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),

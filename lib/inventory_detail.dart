@@ -205,13 +205,13 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
         title: Text(
           widget.item['partNumber'] ?? 'N/A',
           style: TextStyle(
-            color: Color(0xFF0D141C),
+            color: Colors.black,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Color(0xFF0D141C)),
+          icon: Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
         backgroundColor: Colors.white,

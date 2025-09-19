@@ -303,11 +303,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
       currentIndex: 5,
       actions: [
         IconButton(
-          icon: Icon(Icons.add, color: Color(0xFF0D141C), size: 24),
+          icon: Icon(Icons.add, color: Theme.of(context).textTheme.headlineMedium?.color, size: 24),
           onPressed: () => _addItem(context),
         ),
         IconButton(
-          icon: Icon(Icons.sort, color: Colors.blueAccent, size: 20),
+          icon: Icon(Icons.sort, color: Theme.of(context).primaryColor, size: 20),
           onPressed: () => _showSortOptions(context),
         ),
       ],
@@ -320,10 +320,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: 'Search by parts number',
-                hintStyle: TextStyle(color: Colors.blueAccent),
-                prefixIcon: Icon(Icons.search, color: Colors.blueAccent),
+                hintStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                prefixIcon: Icon(Icons.search, color: Theme.of(context).textTheme.bodySmall?.color),
                 filled: true,
-                fillColor: Colors.white24,
+                fillColor: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF2A2A2A)
+                    : Colors.white24,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide.none,
@@ -343,7 +345,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 Text(
                   'Parts',
                   style: TextStyle(
-                    color: Colors.black,
+                    color: Theme.of(context).textTheme.headlineMedium?.color,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -363,7 +365,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   return Center(child: Text('Error: ${snapshot.error}'));
                 }
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return Center(child: Text('No inventory items found.'));
+                  return Center(
+                    child: Text(
+                      'No inventory items found.',
+                      style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                    ),
+                  );
                 }
                 final inventoryItems = snapshot.data!.docs;
 
@@ -441,7 +448,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                   Text(
                                     item['partNumber'] ?? 'N/A',
                                     style: TextStyle(
-                                      color: Colors.black,
+                                      color: Theme.of(context).textTheme.headlineMedium?.color,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -450,7 +457,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                   Text(
                                     item['name'] ?? 'Unknown',
                                     style: TextStyle(
-                                      color: Colors.blueAccent,
+                                      color: Theme.of(context).primaryColor,
                                       fontSize: 14,
                                     ),
                                     maxLines: 2,
@@ -462,7 +469,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             Text(
                               item['quantity']?.toString() ?? '0',
                               style: TextStyle(
-                                color: Colors.black,
+                                color: Theme.of(context).textTheme.headlineMedium?.color,
                                 fontSize: 16,
                               ),
                             ),

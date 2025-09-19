@@ -89,6 +89,49 @@ class _MyAppState extends State<MyApp> {
                   darkTheme: ThemeData.dark().copyWith(
                     primaryColor: Colors.white,
                     scaffoldBackgroundColor: const Color(0xFF0D141C),
+                    cardColor: const Color(0xFF1A1A1A),
+                    textTheme: const TextTheme(
+                      headlineMedium: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -0.015,
+                      ),
+                      bodyMedium: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      bodySmall: TextStyle(
+                        color: Color(0xFFB0B0B0),
+                        fontSize: 14,
+                        fontWeight: FontWeight.normal,
+                      ),
+                      labelSmall: TextStyle(
+                        color: Color(0xFFB0B0B0),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.015,
+                      ),
+                    ),
+                    inputDecorationTheme: InputDecorationTheme(
+                      filled: true,
+                      fillColor: const Color(0xFF2A2A2A),
+                      hintStyle: const TextStyle(color: Color(0xFFB0B0B0)),
+                      labelStyle: const TextStyle(color: Color(0xFFB0B0B0)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFF404040)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFF404040)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFF3D98F4)),
+                      ),
+                    ),
                   ),
                   themeMode: settings.darkMode ? ThemeMode.dark : ThemeMode.light,
                   home: const HomePage(), // Set HomePage as the default starting page

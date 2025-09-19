@@ -286,15 +286,15 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         elevation: 0,
         title: Text(
           'Invoice ${widget.invoiceData['invoiceId'] ?? widget.invoiceData['id'] ?? 'N/A'}',
-          style: const TextStyle(color: Color(0xFF0D141C)),
+          style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF0D141C)),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).textTheme.headlineMedium?.color),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
@@ -396,8 +396,8 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
                   _buildSectionTitle('Notes'),
                   Text(
                     widget.invoiceData['notes'],
-                    style: const TextStyle(
-                      color: Color(0xFF0D141C),
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.headlineMedium?.color,
                       fontSize: 14,
                     ),
                   ),
@@ -429,8 +429,8 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Color(0xFF0D141C),
+        style: TextStyle(
+          color: Theme.of(context).textTheme.headlineMedium?.color,
           fontSize: 16,
           fontWeight: FontWeight.bold,
         ),
@@ -449,8 +449,8 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
             width: 100, // Fixed width for labels for alignment
             child: Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFF49739C),
+              style: TextStyle(
+                color: Theme.of(context).textTheme.bodySmall?.color,
                 fontSize: 14,
               ),
             ),
@@ -459,7 +459,7 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
             child: Text(
               value ?? 'N/A',
               style: TextStyle(
-                color: const Color(0xFF0D141C),
+                color: Theme.of(context).textTheme.headlineMedium?.color,
                 fontSize: 14,
                 fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
               ),
@@ -481,7 +481,7 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
               flex: 3,
               child: Text(
                 item['itemName'] ?? 'Unknown Item',
-                style: const TextStyle(color: Color(0xFF0D141C), fontSize: 14),
+                style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color, fontSize: 14),
               ),
             ),
             Expanded(
@@ -489,7 +489,7 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
               child: Text(
                 'x${item['quantity'] ?? 0}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF49739C), fontSize: 14),
+                style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color, fontSize: 14),
               ),
             ),
             Expanded(
@@ -497,7 +497,7 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
               child: Text(
                 item['totalPrice'] ?? formatWithCurrency(context, 0.0),
                 textAlign: TextAlign.right,
-                style: const TextStyle(color: Color(0xFF0D141C), fontSize: 14),
+                style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color, fontSize: 14),
               ),
             ),
           ],
@@ -655,25 +655,25 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
 
     // If no buttons are applicable, show a status message
     if (buttons.isEmpty) {
-      return Container(
+      return         Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.grey.shade50,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: Theme.of(context).dividerColor),
         ),
         child: Column(
           children: [
             Icon(
               Icons.info_outline,
-              color: Colors.grey.shade600,
+              color: Theme.of(context).textTheme.bodySmall?.color,
               size: 32,
             ),
             const SizedBox(height: 8),
             Text(
               'No actions available for this invoice status',
               style: TextStyle(
-                color: Colors.grey.shade600,
+                color: Theme.of(context).textTheme.bodySmall?.color,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -683,7 +683,7 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
             Text(
               'Current status: $_currentStatus',
               style: TextStyle(
-                color: Colors.grey.shade500,
+                color: Theme.of(context).textTheme.bodySmall?.color,
                 fontSize: 12,
               ),
               textAlign: TextAlign.center,

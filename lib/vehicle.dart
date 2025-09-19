@@ -89,10 +89,10 @@ class _VehiclePageState extends State<VehiclePage> {
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: TextField(
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Search',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search, color: Theme.of(context).textTheme.bodySmall?.color),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) {
                 setState(() {
@@ -110,14 +110,22 @@ class _VehiclePageState extends State<VehiclePage> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     value: _selectedYear,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Filter by Year',
-                      border: OutlineInputBorder(),
+                      labelStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                      border: const OutlineInputBorder(),
+                      filled: true,
+                      fillColor: Theme.of(context).brightness == Brightness.dark
+                          ? const Color(0xFF2A2A2A)
+                          : Colors.white,
                     ),
                     items: ['All', ...allYears]
                         .map((year) => DropdownMenuItem(
                       value: year,
-                      child: Text(year),
+                      child: Text(
+                        year,
+                        style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+                      ),
                     ))
                         .toList(),
                     onChanged: (value) {
@@ -135,9 +143,9 @@ class _VehiclePageState extends State<VehiclePage> {
                       _searchQuery = '';
                     });
                   },
-                  child: const Text(
+                  child: Text(
                     'Clear',
-                    style: TextStyle(color: Colors.blue),
+                    style: TextStyle(color: Theme.of(context).primaryColor),
                   ),
                 ),
               ],
@@ -151,12 +159,20 @@ class _VehiclePageState extends State<VehiclePage> {
               itemBuilder: (context, index) {
                 final vehicle = filteredVehicles[index];
                 return Card(
+                  color: Theme.of(context).cardColor,
                   child: ListTile(
                     title: Text(
-                        '${vehicle['make'] ?? ''} ${vehicle['model'] ?? ''}'),
+                      '${vehicle['make'] ?? ''} ${vehicle['model'] ?? ''}',
+                      style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+                    ),
                     subtitle: Text(
-                        'Year: ${vehicle['year'] ?? ''}  •  VIN: ${vehicle['vin'] ?? ''}'),
-                    trailing: const Icon(Icons.directions_car),
+                      'Year: ${vehicle['year'] ?? ''}  •  VIN: ${vehicle['vin'] ?? ''}',
+                      style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                    ),
+                    trailing: Icon(
+                      Icons.directions_car,
+                      color: Theme.of(context).textTheme.headlineMedium?.color,
+                    ),
                     onTap: () async {
                       final result = await Navigator.push(
                         context,

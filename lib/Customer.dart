@@ -132,10 +132,12 @@ class _CustomerPageState extends State<CustomerPage> {
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: 'Search customers',
-                hintStyle: const TextStyle(color: Color(0xFF49739C)),
-                prefixIcon: const Icon(Icons.search, color: Color(0xFF49739C)),
+                hintStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                prefixIcon: Icon(Icons.search, color: Theme.of(context).textTheme.bodySmall?.color),
                 filled: true,
-                fillColor: const Color(0xFFE7EDF4),
+                fillColor: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF2A2A2A)
+                    : const Color(0xFFE7EDF4),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
               ),
             ),
@@ -161,7 +163,12 @@ class _CustomerPageState extends State<CustomerPage> {
                 }).toList();
 
                 if (filtered.isEmpty) {
-                  return const Center(child: Text("No customers found"));
+                  return Center(
+                    child: Text(
+                      "No customers found",
+                      style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                    ),
+                  );
                 }
 
                 return ListView.separated(
@@ -176,8 +183,17 @@ class _CustomerPageState extends State<CustomerPage> {
 
                     return ListTile(
                       leading: const CircleAvatar(child: Icon(Icons.person)),
-                      title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text(phone),
+                      title: Text(
+                        name,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).textTheme.headlineMedium?.color,
+                        ),
+                      ),
+                      subtitle: Text(
+                        phone,
+                        style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                      ),
                       onTap: () {
 
                         Navigator.push(

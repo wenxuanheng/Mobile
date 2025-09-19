@@ -144,7 +144,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -205,7 +205,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -242,7 +242,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -448,7 +448,7 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -469,14 +469,21 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             value: _selectedLanguage,
-            decoration: const InputDecoration(
-              border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: InputDecoration(
+              border: const OutlineInputBorder(),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              filled: true,
+              fillColor: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFF2A2A2A)
+                  : Colors.white,
             ),
             items: _languages.map((String language) {
               return DropdownMenuItem<String>(
                 value: language,
-                child: Text(language),
+                child: Text(
+                  language,
+                  style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+                ),
               );
             }).toList(),
             onChanged: (String? newValue) {
@@ -501,7 +508,7 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -522,15 +529,22 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             value: currentCode,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Currency',
-              border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              border: const OutlineInputBorder(),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              filled: true,
+              fillColor: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFF2A2A2A)
+                  : Colors.white,
             ),
             items: _currencies.map((String code) {
               return DropdownMenuItem<String>(
                 value: code,
-                child: Text('$code (${CurrencyController.symbolFor(code)})'),
+                child: Text(
+                  '$code (${CurrencyController.symbolFor(code)})',
+                  style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+                ),
               );
             }).toList(),
             onChanged: (String? newValue) {
@@ -555,7 +569,7 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -576,15 +590,22 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             value: _selectedDateFormat,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Date Format',
-              border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              border: const OutlineInputBorder(),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              filled: true,
+              fillColor: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFF2A2A2A)
+                  : Colors.white,
             ),
             items: _dateFormats.map((String format) {
               return DropdownMenuItem<String>(
                 value: format,
-                child: Text(format),
+                child: Text(
+                  format,
+                  style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+                ),
               );
             }).toList(),
             onChanged: (String? newValue) {
@@ -599,15 +620,22 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             value: _selectedTimeFormat,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Time Format',
-              border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              border: const OutlineInputBorder(),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              filled: true,
+              fillColor: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFF2A2A2A)
+                  : Colors.white,
             ),
             items: _timeFormats.map((String format) {
               return DropdownMenuItem<String>(
                 value: format,
-                child: Text(format),
+                child: Text(
+                  format,
+                  style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+                ),
               );
             }).toList(),
             onChanged: (String? newValue) {
@@ -730,11 +758,11 @@ class _FAQPageState extends State<FAQPage> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -744,12 +772,12 @@ class _FAQPageState extends State<FAQPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Frequently Asked Questions',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0D141C),
+              color: Theme.of(context).textTheme.headlineMedium?.color,
             ),
           ),
           const SizedBox(height: 16),
@@ -778,11 +806,11 @@ class _FAQPageState extends State<FAQPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -792,9 +820,9 @@ class _FAQPageState extends State<FAQPage> {
       child: ExpansionTile(
         title: Text(
           item.question,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w600,
-            color: Color(0xFF0D141C),
+            color: Theme.of(context).textTheme.headlineMedium?.color,
           ),
         ),
         children: [
@@ -802,8 +830,8 @@ class _FAQPageState extends State<FAQPage> {
             padding: const EdgeInsets.all(16.0),
             child: Text(
               item.answer,
-              style: const TextStyle(
-                color: Color(0xFF49739C),
+              style: TextStyle(
+                color: Theme.of(context).textTheme.bodySmall?.color,
                 height: 1.5,
               ),
             ),
@@ -837,7 +865,7 @@ class BranchesPage extends StatelessWidget {
           children: [
             _buildHeaderSection(),
             const SizedBox(height: 24),
-            _buildBranchesList(),
+            _buildBranchesList(context),
           ],
         ),
       ),
@@ -879,7 +907,7 @@ class BranchesPage extends StatelessWidget {
     );
   }
 
-  Widget _buildBranchesList() {
+  Widget _buildBranchesList(BuildContext context) {
     final List<Branch> branches = [
       Branch(
         name: 'Main Branch',
@@ -908,20 +936,20 @@ class BranchesPage extends StatelessWidget {
     ];
 
     return Column(
-      children: branches.map((branch) => _buildBranchCard(branch)).toList(),
+      children: branches.map((branch) => _buildBranchCard(context, branch)).toList(),
     );
   }
 
-  Widget _buildBranchCard(Branch branch) {
+  Widget _buildBranchCard(BuildContext context, Branch branch) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -945,7 +973,7 @@ class BranchesPage extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: branch.isMain ? const Color(0xFF3D98F4) : const Color(0xFF0D141C),
+                    color: branch.isMain ? const Color(0xFF3D98F4) : Theme.of(context).textTheme.headlineMedium?.color,
                   ),
                 ),
               ),
@@ -970,15 +998,15 @@ class BranchesPage extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             branch.address,
-            style: const TextStyle(
-              color: Color(0xFF0D141C),
+            style: TextStyle(
+              color: Theme.of(context).textTheme.headlineMedium?.color,
               fontSize: 14,
             ),
           ),
           Text(
             branch.city,
-            style: const TextStyle(
-              color: Color(0xFF49739C),
+            style: TextStyle(
+              color: Theme.of(context).textTheme.bodySmall?.color,
               fontSize: 14,
             ),
           ),
@@ -993,8 +1021,8 @@ class BranchesPage extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 branch.phone,
-                style: const TextStyle(
-                  color: Color(0xFF49739C),
+                style: TextStyle(
+                  color: Theme.of(context).textTheme.bodySmall?.color,
                   fontSize: 14,
                 ),
               ),
@@ -1013,8 +1041,8 @@ class BranchesPage extends StatelessWidget {
               Expanded(
                 child: Text(
                   branch.hours,
-                  style: const TextStyle(
-                    color: Color(0xFF49739C),
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodySmall?.color,
                     fontSize: 14,
                   ),
                 ),

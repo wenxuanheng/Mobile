@@ -179,15 +179,15 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         elevation: 0,
         title: Text(
           'Billing Records for ${_currentInvoice['invoiceId'] ?? _currentInvoice['id'] ?? 'N/A'}',
-          style: const TextStyle(color: Color(0xFF0D141C)),
+          style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF0D141C)),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).textTheme.headlineMedium?.color),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -207,11 +207,11 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
 
             _buildSectionTitle('Payment History'),
             if (payments.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 16.0),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16.0),
                 child: Text(
                   'No payments recorded yet.',
-                  style: TextStyle(color: Color(0xFF49739C), fontStyle: FontStyle.italic),
+                  style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color, fontStyle: FontStyle.italic),
                 ),
               )
             else
@@ -224,6 +224,7 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
                   return Card(
                     margin: const EdgeInsets.symmetric(vertical: 4.0),
                     elevation: 1,
+                    color: Theme.of(context).cardColor,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     child: Padding(
                       padding: const EdgeInsets.all(12.0),
@@ -235,15 +236,15 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
                             children: [
                               Text(
                                 'Paid: ${formatWithCurrency(context, (double.tryParse(payment['amount'] ?? '0.0') ?? 0.0))}',
-                                style: const TextStyle(
-                                    color: Color(0xFF0D141C),
+                                style: TextStyle(
+                                    color: Theme.of(context).textTheme.headlineMedium?.color,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500),
                               ),
                               Text(
                                 'Date: ${payment['date']}',
-                                style: const TextStyle(
-                                    color: Color(0xFF49739C),
+                                style: TextStyle(
+                                    color: Theme.of(context).textTheme.bodySmall?.color,
                                     fontSize: 12),
                               ),
                             ],
@@ -281,16 +282,18 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
                       labelText: 'Payment Amount',
                       hintText: 'e.g., 100.00',
                       prefixText: currencySymbol(context),
-                      labelStyle: const TextStyle(color: Color(0xFF49739C)),
+                      labelStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
                       filled: true,
-                      fillColor: const Color(0xFFE7EDF4),
+                      fillColor: Theme.of(context).brightness == Brightness.dark
+                          ? const Color(0xFF2A2A2A)
+                          : const Color(0xFFE7EDF4),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Color(0xFF3D98F4), width: 2),
+                        borderSide: BorderSide(color: Theme.of(context).primaryColor, width: 2),
                       ),
                     ),
                     validator: (value) {
@@ -306,7 +309,7 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
                       }
                       return null;
                     },
-                    style: const TextStyle(color: Color(0xFF0D141C)),
+                    style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
                   ),
                   const SizedBox(height: 20),
                   SizedBox(
@@ -368,8 +371,8 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
       padding: const EdgeInsets.only(bottom: 12.0, top: 8.0),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Color(0xFF0D141C),
+        style: TextStyle(
+          color: Theme.of(context).textTheme.headlineMedium?.color,
           fontSize: 18,
           fontWeight: FontWeight.bold,
         ),
@@ -388,8 +391,8 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
             width: 120, // Fixed width for labels for alignment
             child: Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFF49739C),
+              style: TextStyle(
+                color: Theme.of(context).textTheme.bodySmall?.color,
                 fontSize: 14,
               ),
             ),
@@ -398,7 +401,7 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
             child: Text(
               value ?? 'N/A',
               style: TextStyle(
-                color: const Color(0xFF0D141C),
+                color: Theme.of(context).textTheme.headlineMedium?.color,
                 fontSize: 14,
                 fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
               ),

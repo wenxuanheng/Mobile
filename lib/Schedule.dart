@@ -294,8 +294,8 @@ class _ScheduleScreenState extends State<ScheduleScreen>
         children: [
           TabBar(
             controller: _tabController,
-            labelColor: Colors.blue,
-            unselectedLabelColor: Colors.grey,
+            labelColor: Theme.of(context).primaryColor,
+            unselectedLabelColor: Theme.of(context).textTheme.bodySmall?.color,
             tabs: const [
               Tab(text: "Appointments"),
               Tab(text: "Work Assignments"),
@@ -331,10 +331,14 @@ class _ScheduleScreenState extends State<ScheduleScreen>
                       child: ListView(
                         children: _getEventsForDay(_selectedDay ?? _focusedDay)
                             .map((event) => ListTile(
-                          title: Text(event['title']),
-                          subtitle: Text(event['date']
-                              .toString()
-                              .split(' ')[0]),
+                          title: Text(
+                            event['title'],
+                            style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+                          ),
+                          subtitle: Text(
+                            event['date'].toString().split(' ')[0],
+                            style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                          ),
                           onTap: () => _editAppointment(event),
                         ))
                             .toList(),
@@ -356,9 +360,14 @@ class _ScheduleScreenState extends State<ScheduleScreen>
                       itemBuilder: (context, index) {
                         final data = docs[index].data() as Map<String, dynamic>;
                         return ListTile(
-                          title: Text(data['task'] ?? ''),
+                          title: Text(
+                            data['task'] ?? '',
+                            style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+                          ),
                           subtitle: Text(
-                              "Status: ${data['status']} • Date: ${data['assignedDate']?.toString().split('T')[0] ?? ''}"),
+                            "Status: ${data['status']} • Date: ${data['assignedDate']?.toString().split('T')[0] ?? ''}",
+                            style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                          ),
                           trailing: data['status'] == 'Pending'
                               ? ElevatedButton(
                             onPressed: () => _completeAssignment(

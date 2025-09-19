@@ -98,32 +98,75 @@ class _EditVehiclePageState extends State<EditVehiclePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit Vehicle')),
+      appBar: AppBar(
+        title: const Text('Edit Vehicle'),
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+        foregroundColor: Theme.of(context).textTheme.headlineMedium?.color,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ListView(
           children: [
             TextField(
               controller: makeController,
-              decoration: const InputDecoration(labelText: 'Make'),
+              decoration: InputDecoration(
+                labelText: 'Make',
+                filled: true,
+                fillColor: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF2A2A2A)
+                    : Colors.white,
+              ),
+              style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
             ),
+            const SizedBox(height: 16),
             TextField(
               controller: modelController,
-              decoration: const InputDecoration(labelText: 'Model'),
+              decoration: InputDecoration(
+                labelText: 'Model',
+                filled: true,
+                fillColor: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF2A2A2A)
+                    : Colors.white,
+              ),
+              style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
             ),
+            const SizedBox(height: 16),
             TextField(
               controller: yearController,
-              decoration: const InputDecoration(labelText: 'Year'),
+              decoration: InputDecoration(
+                labelText: 'Year',
+                filled: true,
+                fillColor: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF2A2A2A)
+                    : Colors.white,
+              ),
               keyboardType: TextInputType.number,
+              style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
             ),
+            const SizedBox(height: 16),
             TextField(
               controller: vinController,
-              decoration: const InputDecoration(labelText: 'VIN'),
+              decoration: InputDecoration(
+                labelText: 'VIN',
+                filled: true,
+                fillColor: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF2A2A2A)
+                    : Colors.white,
+              ),
+              style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
             ),
+            const SizedBox(height: 16),
             TextField(
               controller: notesController,
-              decoration: const InputDecoration(labelText: 'Service History / Notes'),
+              decoration: InputDecoration(
+                labelText: 'Service History / Notes',
+                filled: true,
+                fillColor: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF2A2A2A)
+                    : Colors.white,
+              ),
               maxLines: 3,
+              style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
             ),
             const SizedBox(height: 20),
             ElevatedButton(

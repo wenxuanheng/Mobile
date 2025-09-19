@@ -131,7 +131,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
             itemCount: snapshot.docs.length,
             itemBuilder: (ctx, index) {
               final doc = snapshot.docs[index];
-              final data = doc.data() as Map<String, dynamic>;
+              final data = doc.data();
               final name = (data['name'] ?? '').toString();
               final phone = (data['phone'] ?? '').toString();
               final email = (data['email'] ?? '').toString();
@@ -357,7 +357,6 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
         }
 
         final symbol = currencySymbol(context);
-        final displayDate = DateFormat(SettingsScope.of(context).datePattern);
         // Construct the new invoice data map
         final newInvoice = {
           'invoiceId': _invoiceIdController.text, // Keep original invoice ID for display
@@ -834,7 +833,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                                 _calculateTotals();
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Only ${availableQuantity} items available in inventory')),
+                                  SnackBar(content: Text('Only $availableQuantity items available in inventory')),
                                 );
                               }
                             },
@@ -895,9 +894,9 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF3D98F4).withOpacity(0.1),
+                          color: const Color(0xFF3D98F4).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFF3D98F4).withOpacity(0.3)),
+                          border: Border.all(color: const Color(0xFF3D98F4).withValues(alpha: 0.3)),
                         ),
                         child: Text(
                           formatWithCurrency(context, lineItem['totalPrice'].toDouble()),

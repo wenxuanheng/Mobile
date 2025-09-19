@@ -73,7 +73,7 @@ class _HomePageState extends State<HomePage> {
         final vehicleSnapshot = await FirebaseFirestore.instance.collection('vehicles').get();
         _totalVehicles = vehicleSnapshot.docs.length;
       } catch (e) {
-        print('Error loading vehicles count: $e');
+        debugPrint('Error loading vehicles count: $e');
         _totalVehicles = 0;
       }
 
@@ -101,7 +101,7 @@ class _HomePageState extends State<HomePage> {
       _upcomingAppointments = await ScheduleService.getUpcomingAppointmentsCount();
 
     } catch (e) {
-      print('Error loading dashboard data: $e');
+      debugPrint('Error loading dashboard data: $e');
     } finally {
       setState(() {
         _isLoading = false;
@@ -142,7 +142,7 @@ class _HomePageState extends State<HomePage> {
         final now = DateTime.now();
         return dueDate.isBefore(DateTime(now.year, now.month, now.day));
       } catch (e) {
-        print('Error parsing due date for overdue check: $e');
+        debugPrint('Error parsing due date for overdue check: $e');
       }
     }
     return false;
@@ -310,11 +310,11 @@ class _HomePageState extends State<HomePage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -441,15 +441,9 @@ class _HomePageState extends State<HomePage> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? color.withOpacity(0.2)
-              : color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? color.withOpacity(0.5)
-                  : color.withOpacity(0.3)
-          ),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

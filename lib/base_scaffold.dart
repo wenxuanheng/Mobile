@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'bottom_navigation.dart';
 import 'drawer_pages.dart';
-import 'currency.dart';
 
 class BaseScaffold extends StatelessWidget {
   final String title;
@@ -222,7 +221,7 @@ class BaseScaffold extends StatelessWidget {
         ),
       ),
       onTap: onTap,
-      hoverColor: const Color(0xFF3D98F4).withOpacity(0.1),
+      hoverColor: const Color(0xFF3D98F4).withValues(alpha: 0.1),
     );
   }
 
@@ -231,12 +230,22 @@ class BaseScaffold extends StatelessWidget {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Logout'),
-          content: const Text('Are you sure you want to logout?'),
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          title: Text(
+            'Logout',
+            style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+          ),
+          content: Text(
+            'Are you sure you want to logout?',
+            style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: Text(
+                'Cancel',
+                style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
+              ),
             ),
             TextButton(
               onPressed: () {
@@ -246,7 +255,10 @@ class BaseScaffold extends StatelessWidget {
                   const SnackBar(content: Text('Logged out successfully')),
                 );
               },
-              child: const Text('Logout'),
+              child: Text(
+                'Logout',
+                style: TextStyle(color: Colors.red),
+              ),
             ),
           ],
         );

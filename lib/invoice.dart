@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart'; // Import for DateFormat to check overdue status
-import 'invoice_review.dart'; // Import the invoice review screen
-import 'invoice_generate.dart'; // Import the generate invoice screen
-import 'firebase_invoice_service.dart'; // Import Firebase service
+import 'package:intl/intl.dart';
+import 'invoice_review.dart';
+import 'invoice_generate.dart';
+import 'firebase_invoice_service.dart';
 import 'base_scaffold.dart';
-import 'currency.dart';
 
 class InvoiceScreen extends StatefulWidget {
   const InvoiceScreen({super.key});
@@ -96,7 +95,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
         final now = DateTime.now();
         return dueDate.isBefore(DateTime(now.year, now.month, now.day));
       } catch (e) {
-        print('Error parsing due date for overdue check: $e');
+        debugPrint('Error parsing due date for overdue check: $e');
       }
     }
     return false;
@@ -250,24 +249,22 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                 _filterInvoices();
               },
               decoration: InputDecoration(
-                prefixIcon: Icon(
+                prefixIcon: const Icon(
                   Icons.search,
-                  color: Theme.of(context).textTheme.bodySmall?.color,
+                  color: Color(0xFF49739C),
                   size: 24,
                 ),
                 hintText: 'Search invoices',
-                hintStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                hintStyle: const TextStyle(color: Color(0xFF49739C)),
                 filled: true,
-                fillColor: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF2A2A2A)
-                    : const Color(0xFFE7EDF4),
+                fillColor: const Color(0xFFE7EDF4),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide.none,
                 ),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
-                  icon: Icon(Icons.clear, color: Theme.of(context).textTheme.bodySmall?.color),
+                  icon: const Icon(Icons.clear, color: Color(0xFF49739C)),
                   onPressed: () {
                     _searchController.clear();
                     setState(() {
@@ -281,7 +278,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             ),
           ),
           _buildStatusFilterSection(),
-          Divider(color: Theme.of(context).dividerColor, height: 1),
+          const Divider(color: Color(0xFFCEDBE8), height: 1),
           Expanded(
             child: _isLoading
                 ? const Center(
@@ -297,7 +294,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                   Icon(
                     Icons.receipt_long_outlined,
                     size: 64,
-                    color: Theme.of(context).textTheme.bodySmall?.color,
+                    color: Colors.grey.shade400,
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -305,7 +302,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                         ? 'No invoices found matching "$_searchQuery"'
                         : 'No invoices found',
                     style: TextStyle(
-                      color: Theme.of(context).textTheme.bodySmall?.color,
+                      color: Colors.grey.shade600,
                       fontSize: 16,
                     ),
                   ),
@@ -388,15 +385,15 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? statusColor : Theme.of(context).cardColor,
+          color: isSelected ? statusColor : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? statusColor : Theme.of(context).dividerColor,
+            color: isSelected ? statusColor : const Color(0xFFE5E7EB),
             width: 1,
           ),
           boxShadow: isSelected ? [
             BoxShadow(
-              color: statusColor.withOpacity(0.3),
+              color: statusColor.withValues(alpha: 0.3),
               spreadRadius: 1,
               blurRadius: 4,
               offset: const Offset(0, 2),
@@ -429,8 +426,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? Colors.white.withOpacity(0.2)
-                    : statusColor.withOpacity(0.1),
+                    ? Colors.white.withValues(alpha: 0.2)
+                    : statusColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(

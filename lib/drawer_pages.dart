@@ -322,24 +322,42 @@ class _MyAccountPageState extends State<MyAccountPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Edit Profile'),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        title: Text(
+          'Edit Profile',
+          style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(
+                labelText: 'Name',
+                labelStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+              ),
+              style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: emailController,
-              decoration: const InputDecoration(labelText: 'Email'),
+              decoration: InputDecoration(
+                labelText: 'Email',
+                labelStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+              ),
               keyboardType: TextInputType.emailAddress,
+              style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
+            ),
+          ),
           TextButton(
             onPressed: () async {
               setState(() {
@@ -349,7 +367,10 @@ class _MyAccountPageState extends State<MyAccountPage> {
               Navigator.pop(context);
               await _savePreferences();
             },
-            child: const Text('Save'),
+            child: Text(
+              'Save',
+              style: TextStyle(color: Theme.of(context).primaryColor),
+            ),
           ),
         ],
       ),
@@ -401,13 +422,11 @@ class RegionLanguagePage extends StatefulWidget {
 
 class _RegionLanguagePageState extends State<RegionLanguagePage> {
   String _selectedLanguage = 'English';
-  String _selectedRegion = 'United States';
-  String? _selectedCurrency; // now driven by CurrencyScope if null
+  String? _selectedCurrency;
   String _selectedDateFormat = 'MM/DD/YYYY';
   String _selectedTimeFormat = '12 Hour';
 
   final List<String> _languages = ['English', 'Spanish', 'French', 'German', 'Chinese'];
-  final List<String> _regions = ['United States', 'Canada', 'United Kingdom', 'Australia', 'Germany'];
   final List<String> _currencies = CurrencyController.supportedCodes;
   final List<String> _dateFormats = ['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD'];
   final List<String> _timeFormats = ['12 Hour', '24 Hour'];

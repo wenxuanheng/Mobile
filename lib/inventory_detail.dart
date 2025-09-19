@@ -36,14 +36,14 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(
           'Success',
           style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
         ),
         content: Text(
           'Update Successful',
-          style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+          style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
         ),
         actions: [
           TextButton(
@@ -68,7 +68,7 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(
           'Update Prices',
           style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
@@ -82,27 +82,18 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
                 decoration: InputDecoration(
                   labelText: 'Stock Price (per unit)',
                   labelStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
-                  filled: true,
-                  fillColor: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFF2A2A2A)
-                      : Colors.white,
                 ),
-                style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
+                style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
               ),
-              const SizedBox(height: 16),
               TextField(
                 controller: _marketPriceController,
                 decoration: InputDecoration(
                   labelText: 'Market Price (per unit)',
                   labelStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
-                  filled: true,
-                  fillColor: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFF2A2A2A)
-                      : Colors.white,
                 ),
-                style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
+                style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
               ),
             ],
           ),
@@ -112,7 +103,7 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+              style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
             ),
           ),
           TextButton(
@@ -153,7 +144,7 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(
           'Increase Quantity',
           style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
@@ -167,13 +158,9 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
                 decoration: InputDecoration(
                   labelText: 'Quantity to Increase',
                   labelStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
-                  filled: true,
-                  fillColor: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFF2A2A2A)
-                      : Colors.white,
                 ),
-                style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
                 keyboardType: TextInputType.number,
+                style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
               ),
             ],
           ),
@@ -183,7 +170,7 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+              style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
             ),
           ),
           TextButton(
@@ -223,21 +210,21 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(
           'Confirm Delete',
           style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
         ),
         content: Text(
           'Are you sure you want to delete this item?',
-          style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+          style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+              style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
             ),
           ),
           TextButton(
@@ -282,7 +269,7 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
           icon: Icon(Icons.arrow_back, color: Theme.of(context).textTheme.headlineMedium?.color),
           onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
       ),
       body: Padding(
@@ -310,22 +297,38 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
             SizedBox(height: 16),
             Text(
               'Name: ${widget.item['name'] ?? 'Unknown'}',
-              style: TextStyle(fontSize: 18, color: Theme.of(context).textTheme.headlineMedium?.color),
+              style: TextStyle(
+                fontSize: 18,
+                color: Theme.of(context).textTheme.headlineMedium?.color,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             SizedBox(height: 8),
             Text(
               'Quantity: ${widget.item['quantity']?.toString() ?? '0'}',
-              style: TextStyle(fontSize: 16, color: Theme.of(context).textTheme.headlineMedium?.color),
+              style: TextStyle(
+                fontSize: 16,
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             SizedBox(height: 8),
             Text(
               'Stock Price (per unit): ${widget.item['stockPrice']?.toString() ?? '0.00'}',
-              style: TextStyle(fontSize: 16, color: Theme.of(context).textTheme.headlineMedium?.color),
+              style: TextStyle(
+                fontSize: 16,
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             SizedBox(height: 8),
             Text(
               'Market Price (per unit): ${widget.item['marketPrice']?.toString() ?? '0.00'}',
-              style: TextStyle(fontSize: 16, color: Theme.of(context).textTheme.headlineMedium?.color),
+              style: TextStyle(
+                fontSize: 16,
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             SizedBox(height: 16),
             Expanded(
@@ -337,29 +340,17 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
                   children: [
                     ElevatedButton(
                       onPressed: () => _increaseQuantity(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).primaryColor,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('Increase Quantity'),
+                      child: Text('Increase Quantity'),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     ElevatedButton(
                       onPressed: () => _deleteItem(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('Delete'),
+                      child: Text('Delete'),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     ElevatedButton(
                       onPressed: () => _updatePrices(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).primaryColor,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('Update Prices'),
+                      child: Text('Update Prices'),
                     ),
                   ],
                 ),

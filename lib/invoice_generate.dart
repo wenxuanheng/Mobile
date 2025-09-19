@@ -3,6 +3,8 @@ import 'package:intl/intl.dart'; // For date formatting
 import 'firebase_invoice_service.dart'; // Import Firebase service
 import 'inventory_service.dart'; // Import inventory service
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'currency.dart';
+import 'settings.dart';
 
 // Define a callback type for when an invoice is generated
 typedef OnInvoiceGenerated = void Function(Map<String, dynamic> newInvoice);
@@ -206,13 +208,13 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                 title: Text(item['name'] ?? 'Unknown'),
                 subtitle: Text('${item['partNumber']} - Qty: ${item['quantity']}'),
                 trailing: Text(
-                  '\$${item['marketPrice']?.toStringAsFixed(2) ?? '0.00'}',
+                  formatWithCurrency(context, item['marketPrice']?.toDouble() ?? 0.0),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 onTap: () {
                   setState(() {
                     _lineItems[lineItemIndex]['selectedItem'] = item;
-                    _lineItems[lineItemIndex]['unitPrice'] = item['marketPrice'] ?? 0.0;
+                    _lineItems[lineItemIndex]['unitPrice'] = (item['marketPrice'] ?? 0.0).toDouble();
                     _lineItems[lineItemIndex]['totalPrice'] =
                         (_lineItems[lineItemIndex]['quantity'] as int) *
                             (_lineItems[lineItemIndex]['unitPrice'] as double);
@@ -354,6 +356,8 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
           }
         }
 
+        final symbol = currencySymbol(context);
+        final displayDate = DateFormat(SettingsScope.of(context).datePattern);
         // Construct the new invoice data map
         final newInvoice = {
           'invoiceId': _invoiceIdController.text, // Keep original invoice ID for display
@@ -362,14 +366,14 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
           'customerAddress': _customerAddressController.text,
           'customerEmail': _customerEmailController.text,
           'customerPhone': _customerPhoneController.text,
-          'amount': '\$${_totalAmount.toStringAsFixed(2)}', // Formatted for display
+          'amount': '$symbol${_totalAmount.toStringAsFixed(2)}', // Formatted for display
           'issueDate': _issueDate != null ? DateFormat('yyyy-MM-dd').format(_issueDate!) : 'N/A',
           'dueDate': _dueDate != null ? DateFormat('yyyy-MM-dd').format(_dueDate!) : 'N/A',
           'status': 'Draft', // Default status for newly generated invoices
-          'subtotal': '\$${_subtotal.toStringAsFixed(2)}',
-          'taxes': '\$${_taxesAmount.toStringAsFixed(2)}',
-          'discount': '\$${_discountAmount.toStringAsFixed(2)}',
-          'totalAmount': '\$${_totalAmount.toStringAsFixed(2)}',
+          'subtotal': '$symbol${_subtotal.toStringAsFixed(2)}',
+          'taxes': '$symbol${_taxesAmount.toStringAsFixed(2)}',
+          'discount': '$symbol${_discountAmount.toStringAsFixed(2)}',
+          'totalAmount': '$symbol${_totalAmount.toStringAsFixed(2)}',
           'notes': _notesController.text,
           'lineItems': _lineItems.map((item) {
             final selectedItem = item['selectedItem'] as Map<String, dynamic>?;
@@ -381,8 +385,8 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
               'itemName': selectedItem?['name'] ?? 'Custom Item',
               'partNumber': selectedItem?['partNumber'] ?? '',
               'quantity': quantity.toString(),
-              'unitPrice': '\$${unitPrice.toStringAsFixed(2)}',
-              'totalPrice': '\$${totalPrice.toStringAsFixed(2)}',
+              'unitPrice': '$symbol${unitPrice.toStringAsFixed(2)}',
+              'totalPrice': '$symbol${totalPrice.toStringAsFixed(2)}',
               'inventoryItemId': selectedItem?['id'],
             };
           }).toList(),
@@ -675,7 +679,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
               suffixIcon: const Icon(Icons.calendar_today, color: Color(0xFF49739C)),
             ),
             controller: TextEditingController(
-              text: date != null ? DateFormat('yyyy-MM-dd').format(date) : '',
+              text: date != null ? DateFormat(SettingsScope.of(context).datePattern).format(date) : '',
             ),
             readOnly: true,
             style: const TextStyle(color: Color(0xFF0D141C)),
@@ -863,7 +867,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                           border: Border.all(color: Colors.grey.shade300),
                         ),
                         child: Text(
-                          '\$${lineItem['unitPrice'].toStringAsFixed(2)}',
+                          formatWithCurrency(context, lineItem['unitPrice'].toDouble()),
                           style: const TextStyle(
                             fontWeight: FontWeight.w500,
                             color: Color(0xFF0D141C),
@@ -896,7 +900,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                           border: Border.all(color: const Color(0xFF3D98F4).withOpacity(0.3)),
                         ),
                         child: Text(
-                          '\$${lineItem['totalPrice'].toStringAsFixed(2)}',
+                          formatWithCurrency(context, lineItem['totalPrice'].toDouble()),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF3D98F4),
@@ -930,7 +934,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
             ),
           ),
           Text(
-            '\$${amount.toStringAsFixed(2)}',
+            formatWithCurrency(context, amount),
             style: TextStyle(
               color: const Color(0xFF0D141C),
               fontSize: fontSize,

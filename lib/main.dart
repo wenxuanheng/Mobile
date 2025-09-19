@@ -7,6 +7,8 @@ import 'home_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'vehicle.dart'; // 添加 Vehicle 页面导入
+import 'currency.dart';
+import 'settings.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,43 +18,86 @@ void main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final CurrencyController _currencyController;
+  late final SettingsController _settingsController;
+
+  @override
+  void initState() {
+    super.initState();
+    _currencyController = CurrencyController(initialCode: 'USD');
+    _settingsController = SettingsController(datePattern: 'MM/dd/yyyy', timePattern: 'hh:mm a');
+  }
+
+  @override
+  void dispose() {
+    _currencyController.dispose();
+    _settingsController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Gearshift Management',
-      theme: ThemeData(
-        primaryColor: const Color(0xFF0D141C),
-        scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-        fontFamily: 'Inter',
-        textTheme: const TextTheme(
-          headlineMedium: TextStyle(
-            color: Color(0xFF0D141C),
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            letterSpacing: -0.015,
-          ),
-          bodyMedium: TextStyle(
-            color: Color(0xFF0D141C),
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
-          bodySmall: TextStyle(
-            color: Color(0xFF49739C),
-            fontSize: 14,
-            fontWeight: FontWeight.normal,
-          ),
-          labelSmall: TextStyle(
-            color: Color(0xFF49739C),
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.015,
-          ),
+    return SettingsScope(
+      controller: _settingsController,
+      child: CurrencyScope(
+        controller: _currencyController,
+        child: Builder(
+          builder: (context) {
+            final settings = SettingsScope.of(context);
+            return AnimatedBuilder(
+              animation: settings,
+              builder: (context, _) {
+                return MaterialApp(
+                  title: 'Gearshift Management',
+                  theme: ThemeData(
+                    primaryColor: const Color(0xFF0D141C),
+                    scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+                    fontFamily: 'Inter',
+                    textTheme: const TextTheme(
+                      headlineMedium: TextStyle(
+                        color: Color(0xFF0D141C),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -0.015,
+                      ),
+                      bodyMedium: TextStyle(
+                        color: Color(0xFF0D141C),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      bodySmall: TextStyle(
+                        color: Color(0xFF49739C),
+                        fontSize: 14,
+                        fontWeight: FontWeight.normal,
+                      ),
+                      labelSmall: TextStyle(
+                        color: Color(0xFF49739C),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.015,
+                      ),
+                    ),
+                  ),
+                  darkTheme: ThemeData.dark().copyWith(
+                    primaryColor: Colors.white,
+                    scaffoldBackgroundColor: const Color(0xFF0D141C),
+                  ),
+                  themeMode: settings.darkMode ? ThemeMode.dark : ThemeMode.light,
+                  home: const HomePage(), // Set HomePage as the default starting page
+                );
+              },
+            );
+          },
         ),
       ),
-      home: const HomePage(), // Set HomePage as the default starting page
     );
   }
 }

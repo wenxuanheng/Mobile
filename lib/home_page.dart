@@ -11,6 +11,9 @@ import 'schedule_service.dart';
 import 'base_scaffold.dart';
 import 'package:cloud_firestore/cloud_firestore.dart'; // 添加 Firestore 导入
 import 'vehicle.dart'; // 添加 Vehicle 页面导入
+import 'currency.dart';
+import 'settings.dart';
+import 'dart:async';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -31,10 +34,32 @@ class _HomePageState extends State<HomePage> {
   int _totalCustomers = 0;
   int _upcomingAppointments = 0;
 
+  // Real-time clock
+  DateTime _now = DateTime.now();
+  Timer? _clockTimer;
+
   @override
   void initState() {
     super.initState();
+    _startClock();
     _loadDashboardData();
+  }
+
+  void _startClock() {
+    _clockTimer?.cancel();
+    _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) {
+        setState(() {
+          _now = DateTime.now();
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _clockTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadDashboardData() async {
@@ -60,7 +85,7 @@ class _HomePageState extends State<HomePage> {
       _totalRevenue = invoices
           .where((invoice) => _getInvoiceStatus(invoice) == 'Paid')
           .fold(0.0, (sum, invoice) {
-        final amount = double.tryParse(invoice['totalAmount']?.replaceAll('\$', '') ?? '0.0') ?? 0.0;
+        final amount = double.tryParse((invoice['totalAmount'] ?? '').toString().replaceFirst(RegExp(r'^[^0-9-]+'), '')) ?? 0.0;
         return sum + amount;
       });
 
@@ -90,7 +115,7 @@ class _HomePageState extends State<HomePage> {
       return invoice['status'];
     }
 
-    final totalAmount = double.tryParse(invoice['totalAmount']?.replaceAll('\$', '') ?? '0.0') ?? 0.0;
+    final totalAmount = double.tryParse((invoice['totalAmount'] ?? '').toString().replaceFirst(RegExp(r'^[^0-9-]+'), '')) ?? 0.0;
     final payments = invoice['payments'] as List<dynamic>? ?? [];
     final paidAmount = payments.fold(0.0, (sum, payment) => sum + (double.tryParse(payment['amount'] ?? '0.0') ?? 0.0));
 
@@ -107,7 +132,7 @@ class _HomePageState extends State<HomePage> {
 
   // Helper to check if invoice is overdue
   bool _isOverdue(Map<String, dynamic> invoice) {
-    final totalAmount = double.tryParse(invoice['totalAmount']?.replaceAll('\$', '') ?? '0.0') ?? 0.0;
+    final totalAmount = double.tryParse((invoice['totalAmount'] ?? '').toString().replaceFirst(RegExp(r'^[^0-9-]+'), '' )) ?? 0.0;
     final payments = invoice['payments'] as List<dynamic>? ?? [];
     final paidAmount = payments.fold(0.0, (sum, payment) => sum + (double.tryParse(payment['amount'] ?? '0.0') ?? 0.0));
 
@@ -151,7 +176,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildWelcomeSection() {
-    final now = DateTime.now();
+    final now = _now;
+    final settings = SettingsScope.of(context);
+    final dateStr = DateFormat(settings.datePattern).format(now);
+    final timeStr = DateFormat(settings.timePattern).format(now);
     final greeting = now.hour < 12 ? 'Good Morning' : now.hour < 18 ? 'Good Afternoon' : 'Good Evening';
 
     return Container(
@@ -183,13 +211,24 @@ class _HomePageState extends State<HomePage> {
               fontSize: 16,
             ),
           ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.schedule, color: Colors.white70, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                '$dateStr • $timeStr',
+                style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           Row(
             children: [
               const Icon(Icons.trending_up, color: Colors.white, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Total Revenue: \$${_totalRevenue.toStringAsFixed(2)}',
+                'Total Revenue: ${formatWithCurrency(context, _totalRevenue)}',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
@@ -207,12 +246,12 @@ class _HomePageState extends State<HomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Overview',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF0D141C),
+            color: Theme.of(context).textTheme.headlineMedium?.color,
           ),
         ),
         const SizedBox(height: 16),
@@ -302,9 +341,9 @@ class _HomePageState extends State<HomePage> {
           ),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF49739C),
+              color: Theme.of(context).textTheme.bodySmall?.color,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -317,12 +356,12 @@ class _HomePageState extends State<HomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Quick Actions',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF0D141C),
+            color: Theme.of(context).textTheme.headlineMedium?.color,
           ),
         ),
         const SizedBox(height: 16),

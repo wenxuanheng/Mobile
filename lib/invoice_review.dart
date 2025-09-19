@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'invoice_billing.dart'; // Import the new billing records screen
 import 'firebase_invoice_service.dart'; // Import Firebase service
+import 'currency.dart';
+import 'settings.dart';
 
 // Define a callback type for when an invoice is updated
 typedef OnInvoiceUpdated = void Function(Map<String, dynamic> updatedInvoice);
@@ -36,9 +38,15 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
     _currentPayments = List.from(widget.invoiceData['payments'] ?? []);
   }
 
+  // Helper to normalize amount string by removing any non-digit/decimal separators at the start
+  String _stripCurrency(String? value) {
+    if (value == null) return '0.0';
+    return value.replaceFirst(RegExp(r'^[^0-9-]+'), '');
+  }
+
   // Helper to get total invoice amount
   double _getInvoiceTotalAmount() {
-    return double.tryParse(widget.invoiceData['totalAmount']?.replaceAll('\$', '') ?? '0.0') ?? 0.0;
+    return double.tryParse(_stripCurrency(widget.invoiceData['totalAmount'])) ?? 0.0;
   }
 
   // Helper to calculate total paid amount from payments list
@@ -352,11 +360,11 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
             _buildSectionTitle('Invoice Summary'),
             _buildInfoRow('Invoice ID:', widget.invoiceData['invoiceId'] ?? widget.invoiceData['id']),
             _buildInfoRow('Status:', displayStatus), // Use displayStatus
-            _buildInfoRow('Issue Date:', widget.invoiceData['issueDate']),
-            _buildInfoRow('Due Date:', widget.invoiceData['dueDate']),
+            _buildInfoRow('Issue Date:', _formatStoredDate(widget.invoiceData['issueDate'])),
+            _buildInfoRow('Due Date:', _formatStoredDate(widget.invoiceData['dueDate'])),
             _buildInfoRow('Total Amount:', widget.invoiceData['totalAmount']),
-            _buildInfoRow('Amount Paid:', '\$${_calculateTotalPaid().toStringAsFixed(2)}'),
-            _buildInfoRow('Remaining Due:', '\$${(_getInvoiceTotalAmount() - _calculateTotalPaid()).toStringAsFixed(2)}', isBold: true),
+            _buildInfoRow('Amount Paid:', formatWithCurrency(context, _calculateTotalPaid())),
+            _buildInfoRow('Remaining Due:', formatWithCurrency(context, (_getInvoiceTotalAmount() - _calculateTotalPaid())), isBold: true),
             const SizedBox(height: 20),
 
             // Customer Information
@@ -403,6 +411,16 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
         ),
       ),
     );
+  }
+
+  String _formatStoredDate(String? stored) {
+    if (stored == null || stored.isEmpty || stored == 'N/A') return stored ?? 'N/A';
+    try {
+      final dt = DateFormat('yyyy-MM-dd').parse(stored);
+      return DateFormat(SettingsScope.of(context).datePattern).format(dt);
+    } catch (_) {
+      return stored;
+    }
   }
 
   // Helper to build section titles
@@ -477,7 +495,7 @@ class _InvoiceReviewScreenState extends State<InvoiceReviewScreen> {
             Expanded(
               flex: 2,
               child: Text(
-                item['totalPrice'] ?? '\$0.00',
+                item['totalPrice'] ?? formatWithCurrency(context, 0.0),
                 textAlign: TextAlign.right,
                 style: const TextStyle(color: Color(0xFF0D141C), fontSize: 14),
               ),

@@ -239,7 +239,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       currentIndex: 5,
       actions: [
         IconButton(
-          icon: Icon(Icons.add, color: Color(0xFF0D141C), size: 24),
+          icon: Icon(Icons.add, color: Theme.of(context).textTheme.headlineMedium?.color, size: 24),
           onPressed: () => _addItem(context),
         ),
         IconButton(
@@ -279,7 +279,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 Text(
                   'Parts',
                   style: TextStyle(
-                    color: Color(0xFF0D141C),
+                    color: Theme.of(context).textTheme.headlineMedium?.color,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),

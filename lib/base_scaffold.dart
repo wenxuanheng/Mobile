@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'bottom_navigation.dart';
 import 'drawer_pages.dart';
+import 'currency.dart';
 
 class BaseScaffold extends StatelessWidget {
   final String title;
@@ -30,19 +31,19 @@ class BaseScaffold extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           title,
-          style: const TextStyle(
-            color: Color(0xFF0D141C),
+          style: TextStyle(
+            color: Theme.of(context).textTheme.headlineMedium?.color,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
         ),
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         automaticallyImplyLeading: showBackButton,
         actions: [
           if (onRefresh != null)
             IconButton(
-              icon: const Icon(Icons.refresh, color: Color(0xFF0D141C)),
+              icon: Icon(Icons.refresh, color: Theme.of(context).textTheme.headlineMedium?.color),
               onPressed: onRefresh,
             ),
           if (actions != null) ...actions!,
@@ -61,7 +62,7 @@ class BaseScaffold extends StatelessWidget {
 
   Widget _buildDrawer(BuildContext context) {
     return Drawer(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       child: Column(
         children: [
           // Drawer Header
@@ -209,13 +210,13 @@ class BaseScaffold extends StatelessWidget {
     return ListTile(
       leading: Icon(
         icon,
-        color: const Color(0xFF0D141C),
+        color: Theme.of(context).textTheme.headlineMedium?.color,
         size: 24,
       ),
       title: Text(
         title,
-        style: const TextStyle(
-          color: Color(0xFF0D141C),
+        style: TextStyle(
+          color: Theme.of(context).textTheme.headlineMedium?.color,
           fontSize: 16,
           fontWeight: FontWeight.w500,
         ),

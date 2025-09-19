@@ -4,6 +4,7 @@ import 'invoice_review.dart'; // Import the invoice review screen
 import 'invoice_generate.dart'; // Import the generate invoice screen
 import 'firebase_invoice_service.dart'; // Import Firebase service
 import 'base_scaffold.dart';
+import 'currency.dart';
 
 class InvoiceScreen extends StatefulWidget {
   const InvoiceScreen({super.key});
@@ -73,9 +74,15 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     return payments.fold(0.0, (sum, payment) => sum + (double.tryParse(payment['amount'] ?? '0.0') ?? 0.0));
   }
 
+  // Normalize currency-containing strings
+  String _stripCurrency(String? value) {
+    if (value == null) return '0.0';
+    return value.replaceFirst(RegExp(r'^[^0-9-]+'), '');
+  }
+
   // Helper to get total invoice amount
   double _getInvoiceTotalAmount(Map<String, dynamic> invoice) {
-    return double.tryParse(invoice['totalAmount']?.replaceAll('\$', '') ?? '0.0') ?? 0.0;
+    return double.tryParse(_stripCurrency(invoice['totalAmount'])) ?? 0.0;
   }
 
   // Helper to check if the invoice is overdue (used internally here)
@@ -339,12 +346,12 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Filter by Status',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF0D141C),
+              color: Theme.of(context).textTheme.headlineMedium?.color,
             ),
           ),
           const SizedBox(height: 12),
@@ -410,7 +417,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             Text(
               status,
               style: TextStyle(
-                color: isSelected ? Colors.white : const Color(0xFF0D141C),
+                color: isSelected ? Colors.white : Theme.of(context).textTheme.headlineMedium?.color,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -526,8 +533,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                 children: [
                   Text(
                     invoice['invoiceId'] ?? invoice['id'] ?? 'N/A',
-                    style: const TextStyle(
-                      color: Color(0xFF0D141C),
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.headlineMedium?.color,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
@@ -536,8 +543,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                   ),
                   Text(
                     'Customer: ${invoice['customerName']!}',
-                    style: const TextStyle(
-                      color: Color(0xFF49739C),
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                       fontSize: 14,
                       fontWeight: FontWeight.normal,
                     ),
@@ -549,8 +556,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             ),
             Text(
               invoice['amount']!, // This is the total amount, not paid
-              style: const TextStyle(
-                color: Color(0xFF0D141C),
+              style: TextStyle(
+                color: Theme.of(context).textTheme.headlineMedium?.color,
                 fontSize: 16,
                 fontWeight: FontWeight.normal,
               ),

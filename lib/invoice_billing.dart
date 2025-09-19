@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'firebase_invoice_service.dart'; // Import Firebase service
+import 'currency.dart';
 
 // Define a callback for when an invoice is updated
 typedef OnInvoiceUpdated = void Function(Map<String, dynamic> updatedInvoice);
@@ -40,9 +41,15 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
     super.dispose();
   }
 
+  // Helper to normalize amount string by removing any non-digit/decimal separators at the start
+  String _stripCurrency(String? value) {
+    if (value == null) return '0.0';
+    return value.replaceFirst(RegExp(r'^[^0-9-]+'), '');
+  }
+
   // Helper to calculate total invoice amount
   double _getInvoiceTotalAmount() {
-    return double.tryParse(_currentInvoice['totalAmount']?.replaceAll('\$', '') ?? '0.0') ?? 0.0;
+    return double.tryParse(_stripCurrency(_currentInvoice['totalAmount'])) ?? 0.0;
   }
 
   // Helper to calculate total paid amount from payments list
@@ -102,8 +109,9 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
         widget.onInvoiceUpdated(_currentInvoice);
 
         if (mounted) {
+          final sym = currencySymbol(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Payment of \$${payment.toStringAsFixed(2)} recorded. Invoice now ${_currentInvoice['status']}.')),
+            SnackBar(content: Text('Payment of $sym${payment.toStringAsFixed(2)} recorded. Invoice now ${_currentInvoice['status']}.')),
           );
 
           _paymentAmountController.clear(); // Clear the input field
@@ -193,8 +201,8 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
             _buildInfoRow('Customer:', _currentInvoice['customerName']),
             _buildInfoRow('Total Amount:', _currentInvoice['totalAmount']),
             _buildInfoRow('Current Status:', currentStatus, isBold: true),
-            _buildInfoRow('Total Paid:', '\$${_calculateTotalPaid().toStringAsFixed(2)}'),
-            _buildInfoRow('Remaining Due:', '\$${_getRemainingAmount().toStringAsFixed(2)}', isBold: true),
+            _buildInfoRow('Total Paid:', formatWithCurrency(context, _calculateTotalPaid())),
+            _buildInfoRow('Remaining Due:', formatWithCurrency(context, _getRemainingAmount()), isBold: true),
             const SizedBox(height: 30),
 
             _buildSectionTitle('Payment History'),
@@ -226,7 +234,7 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Paid: \$${(double.tryParse(payment['amount'] ?? '0.0') ?? 0.0).toStringAsFixed(2)}',
+                                'Paid: ${formatWithCurrency(context, (double.tryParse(payment['amount'] ?? '0.0') ?? 0.0))}',
                                 style: const TextStyle(
                                     color: Color(0xFF0D141C),
                                     fontSize: 16,
@@ -272,7 +280,7 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
                     decoration: InputDecoration(
                       labelText: 'Payment Amount',
                       hintText: 'e.g., 100.00',
-                      prefixText: '\$',
+                      prefixText: currencySymbol(context),
                       labelStyle: const TextStyle(color: Color(0xFF49739C)),
                       filled: true,
                       fillColor: const Color(0xFFE7EDF4),

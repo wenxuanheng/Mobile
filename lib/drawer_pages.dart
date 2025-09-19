@@ -4,17 +4,114 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'dart:async';
+import 'currency.dart';
+import 'settings.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 // My Account Page
-class MyAccountPage extends StatelessWidget {
+class MyAccountPage extends StatefulWidget {
   const MyAccountPage({super.key});
+
+  @override
+  State<MyAccountPage> createState() => _MyAccountPageState();
+}
+
+class _MyAccountPageState extends State<MyAccountPage> {
+  bool _loading = true;
+  String _userId = 'USR001';
+  String _name = 'John Doe';
+  String _email = 'john.doe@stitchdesign.com';
+  String _role = 'Administrator';
+  String _department = 'Management';
+  DateTime? _joinDate = DateTime(2024, 1, 15);
+  DateTime? _lastLogin = DateTime.now();
+  bool _emailNoti = true;
+  bool _pushNoti = false;
+  bool _darkMode = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    try {
+      setState(() {
+        _loading = true;
+      });
+      final doc = await FirebaseFirestore.instance.collection('users').doc(_userId).get();
+      if (doc.exists) {
+        final data = doc.data() as Map<String, dynamic>;
+        _name = (data['name'] ?? _name).toString();
+        _email = (data['email'] ?? _email).toString();
+        _role = (data['role'] ?? _role).toString();
+        _department = (data['department'] ?? _department).toString();
+        final tsJoin = data['joinDate'];
+        if (tsJoin is Timestamp) _joinDate = tsJoin.toDate();
+        final tsLast = data['lastLogin'];
+        if (tsLast is Timestamp) _lastLogin = tsLast.toDate();
+        _emailNoti = (data['emailNotifications'] ?? _emailNoti) == true;
+        _pushNoti = (data['pushNotifications'] ?? _pushNoti) == true;
+        _darkMode = (data['darkMode'] ?? _darkMode) == true;
+        _profilePhotoUrl = data['photoUrl'] as String?;
+        // Sync with SettingsScope
+        SettingsScope.of(context).setDarkMode(_darkMode);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load profile: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _savePreferences() async {
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(_userId).set({
+        'name': _name,
+        'email': _email,
+        'role': _role,
+        'department': _department,
+        'emailNotifications': _emailNoti,
+        'pushNotifications': _pushNoti,
+        'darkMode': _darkMode,
+        'joinDate': _joinDate != null ? Timestamp.fromDate(_joinDate!) : null,
+        'lastLogin': _lastLogin != null ? Timestamp.fromDate(_lastLogin!) : null,
+      }, SetOptions(merge: true));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Preferences saved')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save: $e')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
       title: 'My Account',
       currentIndex: 0,
-      body: SingleChildScrollView(
+      onRefresh: _loadProfile,
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -24,6 +121,15 @@ class MyAccountPage extends StatelessWidget {
             _buildAccountInfoSection(),
             const SizedBox(height: 24),
             _buildPreferencesSection(),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _savePreferences,
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF3D98F4)),
+                child: const Text('Save Preferences', style: TextStyle(color: Colors.white)),
+              ),
+            ),
           ],
         ),
       ),
@@ -34,7 +140,7 @@ class MyAccountPage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -47,36 +153,38 @@ class MyAccountPage extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const CircleAvatar(
-            radius: 50,
-            backgroundColor: Color(0xFF3D98F4),
-            child: Icon(
-              Icons.person,
-              size: 60,
-              color: Colors.white,
+          GestureDetector(
+            onTap: _pickAndUploadPhoto,
+            child: CircleAvatar(
+              radius: 50,
+              backgroundColor: const Color(0xFF3D98F4),
+              backgroundImage: _profilePhotoUrl != null && _profilePhotoUrl!.isNotEmpty
+                  ? NetworkImage(_profilePhotoUrl!)
+                  : null,
+              child: _profilePhotoUrl == null || _profilePhotoUrl!.isEmpty
+                  ? const Icon(Icons.camera_alt, size: 32, color: Colors.white)
+                  : null,
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'John Doe',
+          Text(
+            _name,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0D141C),
+              color: Theme.of(context).textTheme.headlineMedium?.color,
             ),
           ),
-          const Text(
-            'john.doe@stitchdesign.com',
+          Text(
+            _email,
             style: TextStyle(
               fontSize: 16,
-              color: Color(0xFF49739C),
+              color: Theme.of(context).textTheme.bodySmall?.color,
             ),
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
-            onPressed: () {
-              // Add edit profile functionality
-            },
+            onPressed: _showEditProfileDialog,
             icon: const Icon(Icons.edit),
             label: const Text('Edit Profile'),
             style: ElevatedButton.styleFrom(
@@ -93,7 +201,7 @@ class MyAccountPage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -107,20 +215,20 @@ class MyAccountPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Account Information',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0D141C),
+              color: Theme.of(context).textTheme.headlineMedium?.color,
             ),
           ),
           const SizedBox(height: 16),
-          _buildInfoRow('User ID', 'USR001'),
-          _buildInfoRow('Role', 'Administrator'),
-          _buildInfoRow('Department', 'Management'),
-          _buildInfoRow('Join Date', 'January 15, 2024'),
-          _buildInfoRow('Last Login', 'Today, 2:30 PM'),
+          _buildInfoRow('User ID', _userId),
+          _buildInfoRow('Role', _role),
+          _buildInfoRow('Department', _department),
+          _buildInfoRow('Join Date', _formatDate(_joinDate)),
+          _buildInfoRow('Last Login', _formatDateTime(_lastLogin)),
         ],
       ),
     );
@@ -130,7 +238,7 @@ class MyAccountPage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -144,34 +252,37 @@ class MyAccountPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Preferences',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0D141C),
+              color: Theme.of(context).textTheme.headlineMedium?.color,
             ),
           ),
           const SizedBox(height: 16),
           SwitchListTile(
-            title: const Text('Email Notifications'),
-            subtitle: const Text('Receive email updates'),
-            value: true,
-            onChanged: (value) {},
+            title: Text('Email Notifications', style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color)),
+            subtitle: Text('Receive email updates', style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color)),
+            value: _emailNoti,
+            onChanged: (value) { setState(() { _emailNoti = value; }); },
             activeColor: const Color(0xFF3D98F4),
           ),
           SwitchListTile(
-            title: const Text('Push Notifications'),
-            subtitle: const Text('Receive push notifications'),
-            value: false,
-            onChanged: (value) {},
+            title: Text('Push Notifications', style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color)),
+            subtitle: Text('Receive push notifications', style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color)),
+            value: _pushNoti,
+            onChanged: (value) { setState(() { _pushNoti = value; }); },
             activeColor: const Color(0xFF3D98F4),
           ),
           SwitchListTile(
-            title: const Text('Dark Mode'),
-            subtitle: const Text('Use dark theme'),
-            value: false,
-            onChanged: (value) {},
+            title: Text('Dark Mode', style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color)),
+            subtitle: Text('Use dark theme', style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color)),
+            value: _darkMode,
+            onChanged: (value) {
+              setState(() { _darkMode = value; });
+              SettingsScope.of(context).setDarkMode(value);
+            },
             activeColor: const Color(0xFF3D98F4),
           ),
         ],
@@ -187,15 +298,15 @@ class MyAccountPage extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF49739C),
+            style: TextStyle(
+              color: Theme.of(context).textTheme.bodySmall?.color,
               fontSize: 14,
             ),
           ),
           Text(
             value,
-            style: const TextStyle(
-              color: Color(0xFF0D141C),
+            style: TextStyle(
+              color: Theme.of(context).textTheme.headlineMedium?.color,
               fontSize: 14,
               fontWeight: FontWeight.w500,
             ),
@@ -203,6 +314,80 @@ class MyAccountPage extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _showEditProfileDialog() {
+    final nameController = TextEditingController(text: _name);
+    final emailController = TextEditingController(text: _email);
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Profile'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'Name'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: emailController,
+              decoration: const InputDecoration(labelText: 'Email'),
+              keyboardType: TextInputType.emailAddress,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () async {
+              setState(() {
+                _name = nameController.text.trim();
+                _email = emailController.text.trim();
+              });
+              Navigator.pop(context);
+              await _savePreferences();
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String? _profilePhotoUrl;
+
+  Future<void> _pickAndUploadPhoto() async {
+    try {
+      final picker = ImagePicker();
+      final file = await picker.pickImage(source: ImageSource.gallery, imageQuality: 85);
+      if (file == null) return;
+      final storageRef = FirebaseStorage.instance.ref().child('profile_photos').child('$_userId.jpg');
+      await storageRef.putData(await file.readAsBytes(), SettableMetadata(contentType: 'image/jpeg'));
+      final url = await storageRef.getDownloadURL();
+      setState(() { _profilePhotoUrl = url; });
+      await FirebaseFirestore.instance.collection('users').doc(_userId).set({ 'photoUrl': url }, SetOptions(merge: true));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile photo updated')));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to update photo: $e')));
+      }
+    }
+  }
+
+  String _formatDate(DateTime? date) {
+    if (date == null) return 'N/A';
+    final pattern = SettingsScope.of(context).datePattern;
+    return DateFormat(pattern).format(date);
+  }
+
+  String _formatDateTime(DateTime? date) {
+    if (date == null) return 'N/A';
+    final s = SettingsScope.of(context);
+    return '${DateFormat(s.datePattern).format(date)}, ${DateFormat(s.timePattern).format(date)}';
   }
 }
 
@@ -217,18 +402,23 @@ class RegionLanguagePage extends StatefulWidget {
 class _RegionLanguagePageState extends State<RegionLanguagePage> {
   String _selectedLanguage = 'English';
   String _selectedRegion = 'United States';
-  String _selectedCurrency = 'USD';
+  String? _selectedCurrency; // now driven by CurrencyScope if null
   String _selectedDateFormat = 'MM/DD/YYYY';
   String _selectedTimeFormat = '12 Hour';
 
   final List<String> _languages = ['English', 'Spanish', 'French', 'German', 'Chinese'];
   final List<String> _regions = ['United States', 'Canada', 'United Kingdom', 'Australia', 'Germany'];
-  final List<String> _currencies = ['USD', 'EUR', 'GBP', 'CAD', 'AUD'];
+  final List<String> _currencies = CurrencyController.supportedCodes;
   final List<String> _dateFormats = ['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD'];
   final List<String> _timeFormats = ['12 Hour', '24 Hour'];
 
   @override
   Widget build(BuildContext context) {
+    final currency = CurrencyScope.of(context);
+    final settings = SettingsScope.of(context);
+    // Sync local selections from global settings
+    _selectedDateFormat = _mapPatternToDateLabel(settings.datePattern);
+    _selectedTimeFormat = settings.timePattern.contains('a') ? '12 Hour' : '24 Hour';
     return BaseScaffold(
       title: 'Region & Language',
       currentIndex: 0,
@@ -239,9 +429,9 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
           children: [
             _buildLanguageSection(),
             const SizedBox(height: 24),
-            _buildRegionSection(),
+            _buildCurrencySection(currency),
             const SizedBox(height: 24),
-            _buildFormatSection(),
+            _buildFormatSection(settings),
             const SizedBox(height: 24),
             _buildSaveButton(),
           ],
@@ -254,7 +444,7 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -268,12 +458,12 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Language',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0D141C),
+              color: Theme.of(context).textTheme.headlineMedium?.color,
             ),
           ),
           const SizedBox(height: 16),
@@ -302,11 +492,12 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
     );
   }
 
-  Widget _buildRegionSection() {
+  Widget _buildCurrencySection(CurrencyController currency) {
+    final currentCode = _selectedCurrency ?? currency.code;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -320,48 +511,26 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Region & Currency',
+          Text(
+            'Currency',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0D141C),
+              color: Theme.of(context).textTheme.headlineMedium?.color,
             ),
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
-            value: _selectedRegion,
-            decoration: const InputDecoration(
-              labelText: 'Region',
-              border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            ),
-            items: _regions.map((String region) {
-              return DropdownMenuItem<String>(
-                value: region,
-                child: Text(region),
-              );
-            }).toList(),
-            onChanged: (String? newValue) {
-              if (newValue != null) {
-                setState(() {
-                  _selectedRegion = newValue;
-                });
-              }
-            },
-          ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            value: _selectedCurrency,
+            value: currentCode,
             decoration: const InputDecoration(
               labelText: 'Currency',
               border: OutlineInputBorder(),
               contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
-            items: _currencies.map((String currency) {
+            items: _currencies.map((String code) {
               return DropdownMenuItem<String>(
-                value: currency,
-                child: Text(currency),
+                value: code,
+                child: Text('$code (${CurrencyController.symbolFor(code)})'),
               );
             }).toList(),
             onChanged: (String? newValue) {
@@ -369,6 +538,7 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
                 setState(() {
                   _selectedCurrency = newValue;
                 });
+                currency.setCode(newValue);
               }
             },
           ),
@@ -377,11 +547,11 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
     );
   }
 
-  Widget _buildFormatSection() {
+  Widget _buildFormatSection(SettingsController settings) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -395,12 +565,12 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Date & Time Format',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0D141C),
+              color: Theme.of(context).textTheme.headlineMedium?.color,
             ),
           ),
           const SizedBox(height: 16),
@@ -422,6 +592,7 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
                 setState(() {
                   _selectedDateFormat = newValue;
                 });
+                settings.setDatePattern(_mapDateLabelToPattern(newValue));
               }
             },
           ),
@@ -444,6 +615,7 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
                 setState(() {
                   _selectedTimeFormat = newValue;
                 });
+                settings.setTimePattern(newValue == '12 Hour' ? 'hh:mm a' : 'HH:mm');
               }
             },
           ),
@@ -472,6 +644,30 @@ class _RegionLanguagePageState extends State<RegionLanguagePage> {
         ),
       ),
     );
+  }
+
+  String _mapDateLabelToPattern(String label) {
+    switch (label) {
+      case 'MM/DD/YYYY':
+        return 'MM/dd/yyyy';
+      case 'DD/MM/YYYY':
+        return 'dd/MM/yyyy';
+      case 'YYYY-MM-DD':
+      default:
+        return 'yyyy-MM-dd';
+    }
+  }
+
+  String _mapPatternToDateLabel(String pattern) {
+    switch (pattern) {
+      case 'MM/dd/yyyy':
+        return 'MM/DD/YYYY';
+      case 'dd/MM/yyyy':
+        return 'DD/MM/YYYY';
+      case 'yyyy-MM-dd':
+      default:
+        return 'YYYY-MM-DD';
+    }
   }
 }
 

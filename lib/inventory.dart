@@ -19,12 +19,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
   final _quantityController = TextEditingController();
   final _stockPriceController = TextEditingController();
   final _marketPriceController = TextEditingController();
-  String _sortOption = 'none'; // Track sorting state
+  String _sortOption = 'none';
 
   @override
   void initState() {
     super.initState();
-    // No initial data to load for these controllers, but _searchController is ready for use
   }
 
   @override
@@ -42,6 +41,45 @@ class _InventoryScreenState extends State<InventoryScreen> {
     _stockPriceController.dispose();
     _marketPriceController.dispose();
     super.dispose();
+  }
+
+  // New helper function to check if part number already exists
+  Future<bool> _checkPartNumberExists(String partNumber, String? currentName) async {
+    try {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('Inventory')
+          .where('partNumber', isEqualTo: partNumber)
+          .limit(1)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final existingDoc = querySnapshot.docs.first;
+        final existingData = existingDoc.data() as Map<String, dynamic>;
+        final existingName = existingData['name'] ?? 'Unknown';
+        // If currentName is provided (e.g., for editing), allow if it's the same item
+        if (currentName != null && currentName == existingName) {
+          return false; // Same item, allow update
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('This code is already assigned to $existingName'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return true; // Duplicate exists
+      }
+      return false; // No duplicate
+    } catch (e) {
+      debugPrint('❌ Error checking part number: $e');
+      // Optionally, show a warning but allow proceeding
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Warning: Could not verify part number. Proceeding anyway.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return false; // Allow add on error
+    }
   }
 
   Future<void> _addItem(BuildContext context) async {
@@ -108,11 +146,27 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 );
                 return;
               }
+
+              final partNumber = _partNumberController.text.trim();
+              final exists = await _checkPartNumberExists(partNumber, null); // null for add
+              if (exists) {
+                return; // Stop if duplicate
+              }
+
+              // Validate quantity as positive integer
+              final quantity = int.tryParse(_quantityController.text);
+              if (quantity == null || quantity <= 0) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Quantity must be a positive number!')),
+                );
+                return;
+              }
+
               try {
                 final docRef = await FirebaseFirestore.instance.collection('Inventory').add({
-                  'partNumber': _partNumberController.text,
-                  'name': _nameController.text,
-                  'quantity': int.parse(_quantityController.text),
+                  'partNumber': partNumber,
+                  'name': _nameController.text.trim(),
+                  'quantity': quantity,
                   'imageUrl': selectedImage!,
                   'timestamp': FieldValue.serverTimestamp(),
                 });
@@ -152,10 +206,21 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             );
                             return;
                           }
+
+                          // Validate prices as positive doubles
+                          final stockPrice = double.tryParse(_stockPriceController.text);
+                          final marketPrice = double.tryParse(_marketPriceController.text);
+                          if (stockPrice == null || stockPrice < 0 || marketPrice == null || marketPrice < 0) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Prices must be non-negative numbers!')),
+                            );
+                            return;
+                          }
+
                           try {
                             await docRef.update({
-                              'stockPrice': double.parse(_stockPriceController.text),
-                              'marketPrice': double.parse(_marketPriceController.text),
+                              'stockPrice': stockPrice,
+                              'marketPrice': marketPrice,
                             });
                             Navigator.pop(context);
                             Navigator.pop(context);
@@ -357,7 +422,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: Image.asset(
-                                item['imageUrl'] ?? 'https://via.placeholder.com/150',
+                                item['imageUrl'] ?? 'assets/images/placeholder.jpg',
                                 width: 56,
                                 height: 56,
                                 fit: BoxFit.cover,
@@ -365,7 +430,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                   width: 56,
                                   height: 56,
                                   color: Colors.grey,
-                                  child: Text('Error: $error'),
+                                  child: Icon(Icons.image_not_supported),
                                 ),
                               ),
                             ),

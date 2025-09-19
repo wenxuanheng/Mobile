@@ -7,6 +7,25 @@ class InventoryDetailScreen extends StatelessWidget {
 
   const InventoryDetailScreen({super.key, required this.item, required this.docId});
 
+  Future<void> _showUpdateSuccessAlert(BuildContext context) async {
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Success'),
+        content: Text('Update Successful'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context); // Close the alert
+              Navigator.pop(context); // Navigate back to InventoryScreen
+            },
+            child: Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _updatePrices(BuildContext context) async {
     final stockPriceController = TextEditingController(text: item['stockPrice']?.toString() ?? '0.00');
     final marketPriceController = TextEditingController(text: item['marketPrice']?.toString() ?? '0.00');
@@ -50,10 +69,8 @@ class InventoryDetailScreen extends StatelessWidget {
                   'stockPrice': double.parse(stockPriceController.text),
                   'marketPrice': double.parse(marketPriceController.text),
                 });
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Prices updated successfully!')),
-                );
+                Navigator.pop(context); // Close the dialog
+                await _showUpdateSuccessAlert(context); // Show alert and navigate back
               } catch (e) {
                 debugPrint('❌ Failed to update prices: $e');
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -106,10 +123,8 @@ class InventoryDetailScreen extends StatelessWidget {
                 await FirebaseFirestore.instance.collection('Inventory').doc(docId).update({
                   'quantity': currentQuantity + increaseAmount,
                 });
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Quantity increased successfully!')),
-                );
+                Navigator.pop(context); // Close the dialog
+                await _showUpdateSuccessAlert(context); // Show alert and navigate back
               } catch (e) {
                 debugPrint('❌ Failed to increase quantity: $e');
                 ScaffoldMessenger.of(context).showSnackBar(

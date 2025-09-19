@@ -1,15 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class InventoryDetailScreen extends StatelessWidget {
+class InventoryDetailScreen extends StatefulWidget {
   final Map<String, dynamic> item;
   final String docId;
 
   const InventoryDetailScreen({super.key, required this.item, required this.docId});
 
+  @override
+  State<InventoryDetailScreen> createState() => _InventoryDetailScreenState();
+}
+
+class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
+  late TextEditingController _stockPriceController;
+  late TextEditingController _marketPriceController;
+  late TextEditingController _quantityController;
+
+  @override
+  void initState() {
+    super.initState();
+    _stockPriceController = TextEditingController();
+    _marketPriceController = TextEditingController();
+    _quantityController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _stockPriceController.dispose();
+    _marketPriceController.dispose();
+    _quantityController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _showUpdateSuccessAlert(BuildContext context) async {
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Success'),
+        content: Text('Update Successful'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context); // Close the alert
+              Navigator.pop(context); // Navigate back to InventoryScreen
+            },
+            child: Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _updatePrices(BuildContext context) async {
-    final stockPriceController = TextEditingController(text: item['stockPrice']?.toString() ?? '0.00');
-    final marketPriceController = TextEditingController(text: item['marketPrice']?.toString() ?? '0.00');
+    _stockPriceController.text = widget.item['stockPrice']?.toString() ?? '0.00';
+    _marketPriceController.text = widget.item['marketPrice']?.toString() ?? '0.00';
 
     showDialog(
       context: context,
@@ -20,12 +64,12 @@ class InventoryDetailScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                controller: stockPriceController,
+                controller: _stockPriceController,
                 decoration: InputDecoration(labelText: 'Stock Price (per unit)'),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
               ),
               TextField(
-                controller: marketPriceController,
+                controller: _marketPriceController,
                 decoration: InputDecoration(labelText: 'Market Price (per unit)'),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
               ),
@@ -39,21 +83,19 @@ class InventoryDetailScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () async {
-              if (stockPriceController.text.isEmpty || marketPriceController.text.isEmpty) {
+              if (_stockPriceController.text.isEmpty || _marketPriceController.text.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Both fields are required!')),
                 );
                 return;
               }
               try {
-                await FirebaseFirestore.instance.collection('Inventory').doc(docId).update({
-                  'stockPrice': double.parse(stockPriceController.text),
-                  'marketPrice': double.parse(marketPriceController.text),
+                await FirebaseFirestore.instance.collection('Inventory').doc(widget.docId).update({
+                  'stockPrice': double.parse(_stockPriceController.text),
+                  'marketPrice': double.parse(_marketPriceController.text),
                 });
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Prices updated successfully!')),
-                );
+                Navigator.pop(context); // Close the dialog
+                await _showUpdateSuccessAlert(context); // Show alert and navigate back
               } catch (e) {
                 debugPrint('❌ Failed to update prices: $e');
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -69,7 +111,7 @@ class InventoryDetailScreen extends StatelessWidget {
   }
 
   Future<void> _increaseQuantity(BuildContext context) async {
-    final quantityController = TextEditingController();
+    _quantityController.clear(); // Clear previous value
 
     showDialog(
       context: context,
@@ -80,7 +122,7 @@ class InventoryDetailScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                controller: quantityController,
+                controller: _quantityController,
                 decoration: InputDecoration(labelText: 'Quantity to Increase'),
                 keyboardType: TextInputType.number,
               ),
@@ -94,22 +136,20 @@ class InventoryDetailScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () async {
-              if (quantityController.text.isEmpty) {
+              if (_quantityController.text.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Quantity is required!')),
                 );
                 return;
               }
               try {
-                final currentQuantity = item['quantity'] ?? 0;
-                final increaseAmount = int.parse(quantityController.text);
-                await FirebaseFirestore.instance.collection('Inventory').doc(docId).update({
+                final currentQuantity = widget.item['quantity'] ?? 0;
+                final increaseAmount = int.parse(_quantityController.text);
+                await FirebaseFirestore.instance.collection('Inventory').doc(widget.docId).update({
                   'quantity': currentQuantity + increaseAmount,
                 });
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Quantity increased successfully!')),
-                );
+                Navigator.pop(context); // Close the dialog
+                await _showUpdateSuccessAlert(context); // Show alert and navigate back
               } catch (e) {
                 debugPrint('❌ Failed to increase quantity: $e');
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -138,7 +178,7 @@ class InventoryDetailScreen extends StatelessWidget {
           TextButton(
             onPressed: () async {
               try {
-                await FirebaseFirestore.instance.collection('Inventory').doc(docId).delete();
+                await FirebaseFirestore.instance.collection('Inventory').doc(widget.docId).delete();
                 Navigator.pop(context); // Close confirm dialog
                 Navigator.pop(context); // Return to previous screen
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -163,15 +203,15 @@ class InventoryDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          item['partNumber'] ?? 'N/A',
+          widget.item['partNumber'] ?? 'N/A',
           style: TextStyle(
-            color: Color(0xFF0D141C),
+            color: Colors.black,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Color(0xFF0D141C)),
+          icon: Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
         backgroundColor: Colors.white,
@@ -186,7 +226,7 @@ class InventoryDetailScreen extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Image.asset(
-                  item['imageUrl'] ?? 'https://via.placeholder.com/150', // Use asset path
+                  widget.item['imageUrl'] ?? 'assets/images/placeholder.jpg',
                   width: 200,
                   height: 200,
                   fit: BoxFit.cover,
@@ -201,22 +241,22 @@ class InventoryDetailScreen extends StatelessWidget {
             ),
             SizedBox(height: 16),
             Text(
-              'Name: ${item['name'] ?? 'Unknown'}',
+              'Name: ${widget.item['name'] ?? 'Unknown'}',
               style: TextStyle(fontSize: 18, color: Colors.black),
             ),
             SizedBox(height: 8),
             Text(
-              'Quantity: ${item['quantity']?.toString() ?? '0'}',
+              'Quantity: ${widget.item['quantity']?.toString() ?? '0'}',
               style: TextStyle(fontSize: 16, color: Colors.black),
             ),
             SizedBox(height: 8),
             Text(
-              'Stock Price (per unit): ${item['stockPrice']?.toString() ?? '0.00'}',
+              'Stock Price (per unit): ${widget.item['stockPrice']?.toString() ?? '0.00'}',
               style: TextStyle(fontSize: 16, color: Colors.black),
             ),
             SizedBox(height: 8),
             Text(
-              'Market Price (per unit): ${item['marketPrice']?.toString() ?? '0.00'}',
+              'Market Price (per unit): ${widget.item['marketPrice']?.toString() ?? '0.00'}',
               style: TextStyle(fontSize: 16, color: Colors.black),
             ),
             SizedBox(height: 16),

@@ -1203,7 +1203,7 @@ class _MyLocationMapPageState extends State<MyLocationMapPage> {
         children: [
           TileLayer(
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'com.example.app',
+            userAgentPackageName: 'tarumt.edu.mobile_assignment',
             retinaMode: true,
           ),
           MarkerLayer(

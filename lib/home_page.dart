@@ -9,8 +9,8 @@ import 'inventory_service.dart';
 import 'customer_service.dart';
 import 'schedule_service.dart';
 import 'base_scaffold.dart';
-import 'package:cloud_firestore/cloud_firestore.dart'; // 添加 Firestore 导入
-import 'vehicle.dart'; // 添加 Vehicle 页面导入
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'vehicle.dart';
 import 'currency.dart';
 import 'settings.dart';
 import 'dart:async';
@@ -25,8 +25,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   bool _isLoading = true;
 
-  // Dashboard data
-  int _totalVehicles = 0; // 添加车辆总数
+  int _totalVehicles = 0;
   int _totalInvoices = 0;
   double _totalRevenue = 0.0;
   int _totalInventoryItems = 0;
@@ -34,7 +33,6 @@ class _HomePageState extends State<HomePage> {
   int _totalCustomers = 0;
   int _upcomingAppointments = 0;
 
-  // Real-time clock
   DateTime _now = DateTime.now();
   Timer? _clockTimer;
 
@@ -68,7 +66,6 @@ class _HomePageState extends State<HomePage> {
         _isLoading = true;
       });
 
-      // 添加：从 Firestore 'vehicles' 集合加载车辆数量
       try {
         final vehicleSnapshot = await FirebaseFirestore.instance.collection('vehicles').get();
         _totalVehicles = vehicleSnapshot.docs.length;
@@ -77,11 +74,9 @@ class _HomePageState extends State<HomePage> {
         _totalVehicles = 0;
       }
 
-      // Load invoices data
       final invoices = await FirebaseInvoiceService.getAllInvoices();
       _totalInvoices = invoices.length;
 
-      // Calculate total revenue from paid invoices
       _totalRevenue = invoices
           .where((invoice) => _getInvoiceStatus(invoice) == 'Paid')
           .fold(0.0, (sum, invoice) {
@@ -89,15 +84,12 @@ class _HomePageState extends State<HomePage> {
         return sum + amount;
       });
 
-      // Load inventory data
       final inventoryItems = await InventoryService.getAllInventoryItems();
       _totalInventoryItems = inventoryItems.length;
       _lowStockItems = inventoryItems.where((item) => (item['quantity'] ?? 0) <= 5).length;
 
-      // Load customer count
       _totalCustomers = await CustomerService.getTotalCustomersCount();
 
-      // Load upcoming appointments count
       _upcomingAppointments = await ScheduleService.getUpcomingAppointmentsCount();
 
     } catch (e) {
@@ -109,7 +101,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // Helper to get invoice status
   String _getInvoiceStatus(Map<String, dynamic> invoice) {
     if (invoice['status'] == 'Draft' || invoice['status'] == 'Rejected') {
       return invoice['status'];
@@ -130,7 +121,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // Helper to check if invoice is overdue
   bool _isOverdue(Map<String, dynamic> invoice) {
     final totalAmount = double.tryParse((invoice['totalAmount'] ?? '').toString().replaceFirst(RegExp(r'^[^0-9-]+'), '' )) ?? 0.0;
     final payments = invoice['payments'] as List<dynamic>? ?? [];
@@ -263,7 +253,7 @@ class _HomePageState extends State<HomePage> {
           mainAxisSpacing: 16,
           childAspectRatio: 1.5,
           children: [
-            // 添加：车辆统计卡片（第一个）
+
             _buildStatCard(
               'Vehicles',
               _totalVehicles.toString(),
@@ -375,7 +365,7 @@ class _HomePageState extends State<HomePage> {
           mainAxisSpacing: 16,
           childAspectRatio: 1.2,
           children: [
-            // 添加：车辆管理快速操作（第一个）
+
             _buildQuickActionCard(
               'Vehicle Management',
               Icons.directions_car,
@@ -468,7 +458,7 @@ class _HomePageState extends State<HomePage> {
   }
 
 }
-// Placeholder widget for screens not yet implemented
+
 class PlaceholderScreen extends StatelessWidget {
   final String title;
 

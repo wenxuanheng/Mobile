@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'bottom_navigation.dart';
 import 'drawer_pages.dart';
+import 'main.dart';
 
 class BaseScaffold extends StatelessWidget {
   final String title;
@@ -249,13 +250,19 @@ class BaseScaffold extends StatelessWidget {
             ),
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
-                // Add logout logic here
+                Navigator.of(context).pop(); // 关闭对话框
+
+                // 实际的登出逻辑 - 导航回登录页面
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (context) => const LoginPage()),
+                      (Route<dynamic> route) => false,
+                );
+
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Logged out successfully')),
                 );
               },
-              child: Text(
+              child: const Text(
                 'Logout',
                 style: TextStyle(color: Colors.red),
               ),

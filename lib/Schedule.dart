@@ -76,7 +76,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
     return _events[DateTime(day.year, day.month, day.day)] ?? [];
   }
 
-  // ----------------- Add/Edit Dialog -------------------
+// ----------------- Add/Edit Dialog -------------------
   Future<void> _showScheduleDialog({Map<String, dynamic>? event}) async {
     String? selectedType = event?['type'] ?? "appointment";
     TextEditingController titleController =
@@ -116,11 +116,14 @@ class _ScheduleScreenState extends State<ScheduleScreen>
                   },
                   decoration: const InputDecoration(labelText: "Type"),
                 ),
+                const SizedBox(height: 12),
+
                 TextField(
                   controller: titleController,
                   decoration: const InputDecoration(labelText: "Title"),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
+
                 ElevatedButton(
                   child: Text(
                     selectedDate == null
@@ -142,18 +145,21 @@ class _ScheduleScreenState extends State<ScheduleScreen>
                     }
                   },
                 ),
+                const SizedBox(height: 12),
+
                 if (selectedType == "appointment") ...[
                   TextField(
                     controller: timeController,
                     decoration:
                     const InputDecoration(labelText: "Time (e.g. 10:00)"),
                   ),
+                  const SizedBox(height: 12),
                 ],
+
                 if (selectedType == "work") ...[
                   DropdownButtonFormField<String>(
                     value: selectedVehicle,
-                    decoration:
-                    const InputDecoration(labelText: "Select Vehicle"),
+                    decoration: const InputDecoration(labelText: "Select Vehicle"),
                     items: vehicleSnapshot.docs.map((doc) {
                       final data = doc.data() as Map<String, dynamic>;
                       return DropdownMenuItem<String>(
@@ -164,10 +170,13 @@ class _ScheduleScreenState extends State<ScheduleScreen>
                     }).toList(),
                     onChanged: (val) => selectedVehicle = val,
                   ),
+                  const SizedBox(height: 12),
+
                   TextField(
                     controller: taskController,
                     decoration: const InputDecoration(labelText: "Task"),
                   ),
+                  const SizedBox(height: 12),
                 ],
               ],
             ),
@@ -175,8 +184,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
           actions: [
             if (event != null)
               TextButton(
-                child:
-                const Text("Delete", style: TextStyle(color: Colors.red)),
+                child: const Text("Delete", style: TextStyle(color: Colors.red)),
                 onPressed: () async {
                   await schedule.doc(event['id']).delete();
                   Navigator.pop(context);
@@ -229,6 +237,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
       ),
     );
   }
+
 
   // ----------------- Work Complete -------------------
   Future<void> _completeAssignment(
@@ -293,8 +302,14 @@ class _ScheduleScreenState extends State<ScheduleScreen>
                       lastDay: DateTime.utc(2100, 12, 31),
                       focusedDay: _focusedDay,
                       calendarFormat: CalendarFormat.month, // 固定月视图
-                      selectedDayPredicate: (day) =>
-                          isSameDay(_selectedDay, day),
+                      availableCalendarFormats: const {
+                        CalendarFormat.month: 'Month', // 只显示月视图
+                      },
+                      headerStyle: const HeaderStyle(
+                        titleCentered: true, // 标题居中
+                        formatButtonVisible: false, // 隐藏切换按钮，但保留箭头
+                      ),
+                      selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
                       onDaySelected: (selectedDay, focusedDay) {
                         setState(() {
                           _selectedDay = selectedDay;
@@ -304,34 +319,42 @@ class _ScheduleScreenState extends State<ScheduleScreen>
                       eventLoader: _getEventsForDay,
                       calendarBuilders: CalendarBuilders(
                         markerBuilder: (context, day, events) {
-                          bool hasOverdueWork = events.any((e) {
+                          if (events.isEmpty) return null;
+
+                          List<Widget> markers = [];
+
+                          for (var e in events) {
                             final data = e as Map<String, dynamic>;
-                            if (data['type'] == 'work' &&
-                                data['status'] == 'Pending' &&
-                                data['assignedDate'] != null) {
-                              final assigned =
-                              DateTime.parse(data['assignedDate']);
-                              return DateTime.now()
-                                  .difference(assigned)
-                                  .inHours >
-                                  48;
+                            Color dotColor = Colors.blue; // appointment 默认蓝色
+
+                            if (data['type'] == 'work') {
+                              dotColor = Colors.green; // work 默认绿色
+                              if (data['status'] == 'Pending' && data['assignedDate'] != null) {
+                                final assigned = DateTime.parse(data['assignedDate']);
+                                if (DateTime.now().difference(assigned).inHours > 48) {
+                                  dotColor = Colors.red; // 超时 -> 红色
+                                }
+                              }
                             }
-                            return false;
-                          });
-                          if (hasOverdueWork) {
-                            return Positioned(
-                              bottom: 1,
-                              child: Container(
-                                width: 6,
-                                height: 6,
-                                decoration: const BoxDecoration(
-                                  color: Colors.red,
-                                  shape: BoxShape.circle,
-                                ),
+
+                            markers.add(Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 0.5),
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: dotColor,
+                                shape: BoxShape.circle,
                               ),
-                            );
+                            ));
                           }
-                          return null;
+
+                          return Positioned(
+                            bottom: 1,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: markers,
+                            ),
+                          );
                         },
                       ),
                     ),

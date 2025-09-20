@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:mobile_assignment/Schedule.dart';
-import 'invoice.dart';
-import 'inventory.dart';
-import 'Customer.dart';
+import 'db.dart';
 import 'home_page.dart';
+import 'home_pageadmin.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'vehicle.dart'; // 添加 Vehicle 页面导入
 import 'currency.dart';
 import 'settings.dart';
 
@@ -18,216 +15,236 @@ void main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  late final CurrencyController _currencyController;
-  late final SettingsController _settingsController;
-
-  @override
-  void initState() {
-    super.initState();
-    _currencyController = CurrencyController(initialCode: 'USD');
-    _settingsController = SettingsController(datePattern: 'MM/dd/yyyy', timePattern: 'hh:mm a');
-  }
-
-  @override
-  void dispose() {
-    _currencyController.dispose();
-    _settingsController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+
+    final settingsController = SettingsController(
+      datePattern: 'MM/dd/yyyy',
+      timePattern: 'hh:mm a',
+      darkMode: false,
+    );
+
+    final currencyController = CurrencyController(initialCode: 'USD');
+
     return SettingsScope(
-      controller: _settingsController,
+      controller: settingsController,
       child: CurrencyScope(
-        controller: _currencyController,
-        child: Builder(
-          builder: (context) {
-            final settings = SettingsScope.of(context);
-            return AnimatedBuilder(
-              animation: settings,
-              builder: (context, _) {
-                return MaterialApp(
-                  title: 'Gearshift Management',
-                  theme: ThemeData(
-                    primaryColor: const Color(0xFF0D141C),
-                    scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-                    fontFamily: 'Inter',
-                    textTheme: const TextTheme(
-                      headlineMedium: TextStyle(
-                        color: Color(0xFF0D141C),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.015,
-                      ),
-                      bodyMedium: TextStyle(
-                        color: Color(0xFF0D141C),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      bodySmall: TextStyle(
-                        color: Color(0xFF49739C),
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal,
-                      ),
-                      labelSmall: TextStyle(
-                        color: Color(0xFF49739C),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 0.015,
-                      ),
-                    ),
-                  ),
-                  darkTheme: ThemeData.dark().copyWith(
-                    primaryColor: Colors.white,
-                    scaffoldBackgroundColor: const Color(0xFF0D141C),
-                    cardColor: const Color(0xFF1A1A1A),
-                    textTheme: const TextTheme(
-                      headlineMedium: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.015,
-                      ),
-                      bodyMedium: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      bodySmall: TextStyle(
-                        color: Color(0xFFB0B0B0),
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal,
-                      ),
-                      labelSmall: TextStyle(
-                        color: Color(0xFFB0B0B0),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 0.015,
-                      ),
-                    ),
-                    inputDecorationTheme: InputDecorationTheme(
-                      filled: true,
-                      fillColor: const Color(0xFF2A2A2A),
-                      hintStyle: const TextStyle(color: Color(0xFFB0B0B0)),
-                      labelStyle: const TextStyle(color: Color(0xFFB0B0B0)),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Color(0xFF404040)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Color(0xFF404040)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Color(0xFF3D98F4)),
-                      ),
-                    ),
-                  ),
-                  themeMode: settings.darkMode ? ThemeMode.dark : ThemeMode.light,
-                  home: const HomePage(), // Set HomePage as the default starting page
-                );
-              },
-            );
-          },
+        controller: currencyController,
+        child: MaterialApp(
+          title: 'Gearshift Management Dashboard',
+          theme: ThemeData(
+            primarySwatch: Colors.blue,
+            fontFamily: 'Poppins',
+            inputDecorationTheme: InputDecorationTheme(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              filled: true,
+              fillColor: Colors.white.withOpacity(0.9),
+            ),
+          ),
+          home: const LoginPage(),
+          debugShowCheckedModeBanner: false,
         ),
       ),
     );
   }
 }
 
-// You can keep HomeScreen and other classes if needed, but they won't be the default
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
 
   @override
-  _HomeScreenState createState() => _HomeScreenState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0; // 改为默认选中 Vehicles 标签
+class _LoginPageState extends State<LoginPage> {
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
+  String errorText = '';
 
-  // List of screens for bottom navigation
-  final List<Widget> _screens = [
-    const VehiclePage(), // 第一个：Vehicle 页面
-    const ScheduleScreen(),
-    const CustomerPage(),
-    InventoryScreen(),
-    const InvoiceScreen(),
-  ];
+  void _login() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() {
+        _isLoading = true;
+        errorText = '';
+      });
 
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+      String username = _usernameController.text.trim();
+      String password = _passwordController.text.trim();
+
+      bool success = await DBHelper.instance.login(username, password);
+
+      if (success) {
+        if (username == 'admin') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const HomePageAdmin()),
+          );
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const HomePage()),
+          );
+        }
+      } else {
+        setState(() {
+          errorText = 'Invalid username or password.';
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _screens[_selectedIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        selectedItemColor: const Color(0xFF0D141C),
-        unselectedItemColor: const Color(0xFF49739C),
-        showUnselectedLabels: true,
-        type: BottomNavigationBarType.fixed,
-        selectedFontSize: 12,
-        unselectedFontSize: 12,
-        backgroundColor: const Color(0xFFF8FAFC),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.directions_car, size: 24), // 改为车辆图标
-            label: 'Vehicles',
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.blue.shade700,
+              Colors.blue.shade500,
+              Colors.blue.shade300,
+            ],
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_today, size: 24),
-            label: 'Schedule',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.people, size: 24),
-            label: 'CRM',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.inventory, size: 24),
-            label: 'Inventory',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.description, size: 24),
-            label: 'Invoices',
-          ),
-        ],
-        onTap: _onItemTapped,
-      ),
-    );
-  }
-}
+        ),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
 
-// Placeholder widget for screens not yet implemented
-class PlaceholderScreen extends StatelessWidget {
-  final String title;
+                Column(
+                  children: [
+                    Icon(
+                      Icons.lock_outline,
+                      size: 80,
+                      color: Colors.white,
+                    ),
+                    SizedBox(height: 16),
+                    Text(
+                      'Gearshift Management Dashboard',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Sign in to continue',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
 
-  const PlaceholderScreen({super.key, required this.title});
+                SizedBox(height: 40),
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        backgroundColor: const Color(0xFFF8FAFC),
-        elevation: 0,
-      ),
-      body: Center(
-        child: Text('$title Screen', style: Theme.of(context).textTheme.headlineMedium),
+                Card(
+                  elevation: 8,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        children: [
+                          TextFormField(
+                            controller: _usernameController,
+                            decoration: InputDecoration(
+                              labelText: 'Username',
+                              prefixIcon: Icon(Icons.person_outline),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter your username';
+                              }
+                              return null;
+                            },
+                          ),
+                          SizedBox(height: 20),
+                          TextFormField(
+                            controller: _passwordController,
+                            decoration: InputDecoration(
+                              labelText: 'Password',
+                              prefixIcon: Icon(Icons.lock_outline),
+                            ),
+                            obscureText: true,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter your password';
+                              }
+                              return null;
+                            },
+                          ),
+                          SizedBox(height: 24),
+
+                          if (errorText.isNotEmpty)
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 16),
+                              child: Text(
+                                errorText,
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton(
+                              onPressed: _isLoading ? null : _login,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.blue.shade700,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                elevation: 3,
+                              ),
+                              child: _isLoading
+                                  ? SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                                  : Text(
+                                'Login',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

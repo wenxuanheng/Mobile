@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' ;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'base_scaffold.dart';
 import 'chat_screen.dart';
@@ -30,7 +30,6 @@ class _CustomerPageState extends State<CustomerPage> {
     super.dispose();
   }
 
-  // 弹出添加客户对话框（姓名 + 手机）
   void _showAddCustomerDialog() {
     final TextEditingController nameController = TextEditingController();
     final TextEditingController phoneController = TextEditingController();
@@ -61,14 +60,22 @@ class _CustomerPageState extends State<CustomerPage> {
               final name = nameController.text.trim();
               final phone = phoneController.text.trim();
               if (name.isEmpty || phone.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter name and phone')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Please enter name and phone')),
+                );
                 return;
               }
 
-              await FirebaseFirestore.instance.collection('customers').add({
+              final newCustomer = await FirebaseFirestore.instance.collection('customers').add({
                 'name': name,
                 'phone': phone,
                 'createdAt': FieldValue.serverTimestamp(),
+              });
+
+              await newCustomer.collection('messages').add({
+                'text': 'Hi $name , we are Gearshift Management.',
+                'timestamp': FieldValue.serverTimestamp(),
+                'sender': 'admin',
               });
 
               Navigator.of(ctx).pop();
@@ -106,7 +113,7 @@ class _CustomerPageState extends State<CustomerPage> {
 
               await customerRef.delete();
 
-              Navigator.of(context).pop(); // 关闭进度提示
+              Navigator.of(context).pop();
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer deleted')));
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
@@ -143,7 +150,6 @@ class _CustomerPageState extends State<CustomerPage> {
             ),
           ),
 
-          // 客户列表
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: customersQuery.snapshots(),
@@ -156,7 +162,6 @@ class _CustomerPageState extends State<CustomerPage> {
                 }
 
                 final docs = snapshot.data!.docs;
-                // 前端按搜索过滤（name）
                 final filtered = docs.where((doc) {
                   final name = (doc['name'] ?? '').toString().toLowerCase();
                   return name.contains(_searchQuery);
@@ -195,7 +200,6 @@ class _CustomerPageState extends State<CustomerPage> {
                         style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
                       ),
                       onTap: () {
-
                         Navigator.push(
                           context,
                           MaterialPageRoute(

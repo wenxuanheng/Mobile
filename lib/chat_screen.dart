@@ -38,6 +38,50 @@ class _ChatScreenState extends State<ChatScreen> {
     _controller.clear();
   }
 
+  Future<void> _editMessage(String messageId, String oldText) async {
+    final controller = TextEditingController(text: oldText);
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Edit Message"),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(labelText: "Message"),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              if (controller.text.trim().isNotEmpty) {
+                await FirebaseFirestore.instance
+                    .collection('customers')
+                    .doc(widget.customerId)
+                    .collection('messages')
+                    .doc(messageId)
+                    .update({'text': controller.text.trim()});
+              }
+              Navigator.pop(ctx);
+            },
+            child: const Text("Save"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _deleteMessage(String messageId) async {
+    await FirebaseFirestore.instance
+        .collection('customers')
+        .doc(widget.customerId)
+        .collection('messages')
+        .doc(messageId)
+        .delete();
+  }
+
   String _formatTimestamp(Timestamp? ts) {
     if (ts == null) return '';
     final dt = ts.toDate();
@@ -56,30 +100,11 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              widget.customerName,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).textTheme.headlineMedium?.color,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              widget.customerPhone,
-              style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context).textTheme.bodySmall?.color,
-              ),
-            ),
+            Text(widget.customerName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(widget.customerPhone, style: const TextStyle(fontSize: 12)),
           ],
         ),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        elevation: 0,
-        iconTheme: IconThemeData(color: Theme.of(context).textTheme.headlineMedium?.color),
-        titleTextStyle: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
       ),
       body: Column(
         children: [
@@ -87,27 +112,15 @@ class _ChatScreenState extends State<ChatScreen> {
             child: StreamBuilder<QuerySnapshot>(
               stream: messagesRef.snapshots(),
               builder: (context, snapshot) {
-                if (snapshot.hasError) return Center(
-                  child: Text(
-                    'Error loading messages',
-                    style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
-                  ),
-                );
                 if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-
                 final docs = snapshot.data!.docs;
 
                 if (docs.isEmpty) {
-                  return Center(
-                    child: Text(
-                      'No messages yet',
-                      style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
-                    ),
-                  );
+                  return const Center(child: Text('No messages yet'));
                 }
 
                 return ListView.builder(
-                  reverse: true, // 最新消息在底部向上显示
+                  reverse: true,
                   itemCount: docs.length,
                   itemBuilder: (context, index) {
                     final doc = docs[index];
@@ -116,42 +129,53 @@ class _ChatScreenState extends State<ChatScreen> {
                     final sender = data['sender'] ?? 'customer';
                     final ts = data['timestamp'] as Timestamp?;
                     final timeStr = _formatTimestamp(ts);
-
                     final isAdmin = sender == 'admin';
-                    return Align(
-                      alignment: isAdmin ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: isAdmin
-                              ? (Theme.of(context).brightness == Brightness.dark
-                              ? const Color(0xFF1E3A8A)
-                              : Colors.blue.shade100)
-                              : (Theme.of(context).brightness == Brightness.dark
-                              ? const Color(0xFF374151)
-                              : Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              text,
-                              style: TextStyle(
-                                color: Theme.of(context).textTheme.headlineMedium?.color,
+
+                    return GestureDetector(
+                      onLongPress: isAdmin
+                          ? () {
+                        showModalBottomSheet(
+                          context: context,
+                          builder: (_) => Wrap(
+                            children: [
+                              ListTile(
+                                leading: const Icon(Icons.edit),
+                                title: const Text("Edit"),
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  _editMessage(doc.id, text);
+                                },
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              timeStr,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Theme.of(context).textTheme.bodySmall?.color,
+                              ListTile(
+                                leading: const Icon(Icons.delete, color: Colors.red),
+                                title: const Text("Delete"),
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  _deleteMessage(doc.id);
+                                },
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                        );
+                      }
+                          : null,
+                      child: Align(
+                        alignment: isAdmin ? Alignment.centerRight : Alignment.centerLeft,
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: isAdmin ? Colors.blue.shade100 : Colors.grey.shade300,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(text),
+                              const SizedBox(height: 4),
+                              Text(timeStr, style: const TextStyle(fontSize: 10, color: Colors.black54)),
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -160,11 +184,9 @@ class _ChatScreenState extends State<ChatScreen> {
               },
             ),
           ),
-
-          // 输入区
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6),
+              padding: const EdgeInsets.all(8.0),
               child: Row(
                 children: [
                   Expanded(
@@ -172,24 +194,15 @@ class _ChatScreenState extends State<ChatScreen> {
                       controller: _controller,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _sendMessage(),
-                      style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         hintText: 'Enter message...',
-                        hintStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        filled: true,
-                        fillColor: Theme.of(context).brightness == Brightness.dark
-                            ? const Color(0xFF2A2A2A)
-                            : Colors.white,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        border: OutlineInputBorder(),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  FloatingActionButton(
-                    mini: true,
+                  IconButton(
+                    icon: const Icon(Icons.send),
                     onPressed: _sendMessage,
-                    child: const Icon(Icons.send),
                   ),
                 ],
               ),

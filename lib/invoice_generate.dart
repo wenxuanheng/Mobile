@@ -5,6 +5,7 @@ import 'inventory_service.dart'; // Import inventory service
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'currency.dart';
 import 'settings.dart';
+import 'invoice_validation.dart'; // Import validation service
 
 // Define a callback type for when an invoice is generated
 typedef OnInvoiceGenerated = void Function(Map<String, dynamic> newInvoice);
@@ -121,12 +122,21 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Select Customer'),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        title: Text(
+          'Select Customer',
+          style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+        ),
         content: SizedBox(
           width: double.maxFinite,
           height: 400,
           child: snapshot.docs.isEmpty
-              ? const Center(child: Text('No customers found'))
+              ? Center(
+            child: Text(
+              'No customers found',
+              style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
+            ),
+          )
               : ListView.builder(
             itemCount: snapshot.docs.length,
             itemBuilder: (ctx, index) {
@@ -137,9 +147,21 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
               final email = (data['email'] ?? '').toString();
               final address = (data['address'] ?? '').toString();
               return ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.person)),
-                title: Text(name),
-                subtitle: Text(phone.isNotEmpty ? phone : 'No phone'),
+                leading: CircleAvatar(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  child: Icon(
+                    Icons.person,
+                    color: Colors.white,
+                  ),
+                ),
+                title: Text(
+                  name,
+                  style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+                ),
+                subtitle: Text(
+                  phone.isNotEmpty ? phone : 'No phone',
+                  style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                ),
                 onTap: () {
                   setState(() {
                     _selectedCustomerId = doc.id;
@@ -157,7 +179,10 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: Text(
+              'Close',
+              style: TextStyle(color: Theme.of(context).primaryColor),
+            ),
           ),
         ],
       ),
@@ -177,14 +202,27 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Select Inventory Item'),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        title: Text(
+          'Select Inventory Item',
+          style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+        ),
         content: SizedBox(
           width: double.maxFinite,
           height: 400,
           child: _isLoadingInventory
-              ? const Center(child: CircularProgressIndicator())
+              ? Center(
+            child: CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor),
+            ),
+          )
               : _inventoryItems.isEmpty
-              ? const Center(child: Text('No inventory items available'))
+              ? Center(
+            child: Text(
+              'No inventory items available',
+              style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
+            ),
+          )
               : ListView.builder(
             itemCount: _inventoryItems.length,
             itemBuilder: (context, index) {
@@ -201,15 +239,27 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                       width: 40,
                       height: 40,
                       color: Colors.grey,
-                      child: const Icon(Icons.image),
+                      child: Icon(
+                        Icons.image,
+                        color: Theme.of(context).textTheme.bodySmall?.color,
+                      ),
                     ),
                   ),
                 ),
-                title: Text(item['name'] ?? 'Unknown'),
-                subtitle: Text('${item['partNumber']} - Qty: ${item['quantity']}'),
+                title: Text(
+                  item['name'] ?? 'Unknown',
+                  style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
+                ),
+                subtitle: Text(
+                  '${item['partNumber']} - Qty: ${item['quantity']}',
+                  style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
+                ),
                 trailing: Text(
                   formatWithCurrency(context, item['marketPrice']?.toDouble() ?? 0.0),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).textTheme.headlineMedium?.color,
+                  ),
                 ),
                 onTap: () {
                   setState(() {
@@ -229,11 +279,29 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: Theme.of(context).primaryColor),
+            ),
           ),
         ],
       ),
     );
+  }
+
+  // Method to calculate discount based on cost thresholds
+  double _calculateDiscountRate(double subtotal) {
+    if (subtotal >= 1000) {
+      return 0.20; // 20% discount for 1000 and above
+    } else if (subtotal >= 750) {
+      return 0.15; // 15% discount for 750 and above
+    } else if (subtotal >= 500) {
+      return 0.10; // 10% discount for 500 and above
+    } else if (subtotal >= 250) {
+      return 0.05; // 5% discount for 250 and above
+    } else {
+      return 0.0; // No discount below 250
+    }
   }
 
   // Method to calculate subtotal, taxes, discount, and total
@@ -250,6 +318,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
     setState(() {
       _subtotal = currentSubtotal;
       _taxesAmount = _subtotal * _taxesRate;
+      _discountRate = _calculateDiscountRate(_subtotal); // Calculate discount rate based on subtotal
       _discountAmount = _subtotal * _discountRate; // Apply discount on subtotal
       _totalAmount = _subtotal + _taxesAmount - _discountAmount;
     });
@@ -296,19 +365,25 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save(); // Save all form fields
 
-      // Validate that at least one inventory item is selected
-      bool hasValidItems = false;
-      for (var item in _lineItems) {
-        if (item['selectedItem'] != null && item['quantity'] > 0) {
-          hasValidItems = true;
-          break;
-        }
-      }
+      // Comprehensive validation using the validation service
+      final validations = InvoiceValidation.validateInvoice(
+        customerName: _customerNameController.text,
+        customerEmail: _customerEmailController.text,
+        customerPhone: _customerPhoneController.text,
+        customerAddress: _customerAddressController.text,
+        invoiceId: _invoiceIdController.text,
+        issueDate: _issueDate,
+        dueDate: _dueDate,
+        lineItems: _lineItems,
+        notes: _notesController.text,
+      );
 
-      if (!hasValidItems) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please select at least one inventory item with quantity > 0')),
-        );
+      // Check if all validations pass
+      if (!InvoiceValidation.isValid(validations)) {
+        final firstError = InvoiceValidation.getFirstError(validations);
+        if (firstError != null) {
+          InvoiceValidation.showValidationErrorDialog(context, firstError);
+        }
         return;
       }
 
@@ -372,6 +447,8 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
           'subtotal': '$symbol${_subtotal.toStringAsFixed(2)}',
           'taxes': '$symbol${_taxesAmount.toStringAsFixed(2)}',
           'discount': '$symbol${_discountAmount.toStringAsFixed(2)}',
+          'discountRate': _discountRate, // Store the discount rate as a decimal
+          'discountPercentage': '${(_discountRate * 100).toStringAsFixed(0)}%', // Store as percentage string
           'totalAmount': '$symbol${_totalAmount.toStringAsFixed(2)}',
           'notes': _notesController.text,
           'lineItems': _lineItems.map((item) {
@@ -432,15 +509,15 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Generate Invoice',
-          style: TextStyle(color: Color(0xFF0D141C)),
+          style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF0D141C)),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).textTheme.headlineMedium?.color),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -460,7 +537,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
               _buildTextField(
                 controller: _customerNameController,
                 labelText: 'Customer Name',
-                validator: (value) => value!.isEmpty ? 'Please enter customer name' : null,
+                validator: InvoiceValidation.validateCustomerName,
               ),
               Align(
                 alignment: Alignment.centerRight,
@@ -477,21 +554,19 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                 controller: _customerPhoneController,
                 labelText: 'Customer Phone',
                 keyboardType: TextInputType.phone,
+                validator: InvoiceValidation.validateCustomerPhone,
               ),
               _buildTextField(
                 controller: _customerEmailController,
                 labelText: 'Customer Email',
                 keyboardType: TextInputType.emailAddress,
-                validator: (value) {
-                  if (value!.isEmpty) return 'Please enter customer email';
-                  if (!value.contains('@')) return 'Please enter a valid email';
-                  return null;
-                },
+                validator: InvoiceValidation.validateCustomerEmail,
               ),
               _buildTextField(
                 controller: _customerAddressController,
                 labelText: 'Customer Address',
                 maxLines: 3,
+                validator: InvoiceValidation.validateCustomerAddress,
               ),
               const SizedBox(height: 16),
 
@@ -536,6 +611,40 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
               _buildSummaryRow('Subtotal:', _subtotal),
               _buildSummaryRow('Taxes (${(_taxesRate * 100).toStringAsFixed(0)}%):', _taxesAmount),
               _buildSummaryRow('Discount (${(_discountRate * 100).toStringAsFixed(0)}%):', _discountAmount),
+              if (_discountAmount > 0) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF4CAF50).withValues(alpha: 0.15)
+                        : const Color(0xFF4CAF50).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? const Color(0xFF4CAF50).withValues(alpha: 0.4)
+                          : const Color(0xFF4CAF50).withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.local_offer, color: Color(0xFF4CAF50), size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'You saved ${formatWithCurrency(context, _discountAmount)}!',
+                          style: const TextStyle(
+                            color: Color(0xFF4CAF50),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
               _buildSummaryRow('Total Amount:', _totalAmount, isBold: true, fontSize: 18),
               const SizedBox(height: 16),
 
@@ -545,6 +654,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                 labelText: 'Notes/Comments',
                 maxLines: 5,
                 keyboardType: TextInputType.multiline,
+                validator: InvoiceValidation.validateNotes,
               ),
               const SizedBox(height: 30),
 
@@ -606,8 +716,8 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
       padding: const EdgeInsets.only(bottom: 12.0, top: 8.0),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Color(0xFF0D141C),
+        style: TextStyle(
+          color: Theme.of(context).textTheme.headlineMedium?.color,
           fontSize: 18,
           fontWeight: FontWeight.bold,
         ),
@@ -636,9 +746,11 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
         onChanged: onChanged,
         decoration: InputDecoration(
           labelText: labelText,
-          labelStyle: const TextStyle(color: Color(0xFF49739C)),
+          labelStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
           filled: true,
-          fillColor: const Color(0xFFE7EDF4),
+          fillColor: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF2A2A2A)
+              : const Color(0xFFE7EDF4),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide.none,
@@ -648,7 +760,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
             borderSide: const BorderSide(color: Color(0xFF3D98F4), width: 2),
           ),
         ),
-        style: const TextStyle(color: Color(0xFF0D141C)),
+        style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
       ),
     );
   }
@@ -664,9 +776,11 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
           child: TextFormField(
             decoration: InputDecoration(
               labelText: label,
-              labelStyle: const TextStyle(color: Color(0xFF49739C)),
+              labelStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
               filled: true,
-              fillColor: const Color(0xFFE7EDF4),
+              fillColor: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFF2A2A2A)
+                  : const Color(0xFFE7EDF4),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide.none,
@@ -675,13 +789,13 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                 borderRadius: BorderRadius.circular(8),
                 borderSide: const BorderSide(color: Color(0xFF3D98F4), width: 2),
               ),
-              suffixIcon: const Icon(Icons.calendar_today, color: Color(0xFF49739C)),
+              suffixIcon: Icon(Icons.calendar_today, color: Theme.of(context).textTheme.bodySmall?.color),
             ),
             controller: TextEditingController(
               text: date != null ? DateFormat(SettingsScope.of(context).datePattern).format(date) : '',
             ),
             readOnly: true,
-            style: const TextStyle(color: Color(0xFF0D141C)),
+            style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
           ),
         ),
       ),
@@ -706,7 +820,9 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE7EDF4),
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? const Color(0xFF2A2A2A)
+                          : const Color(0xFFE7EDF4),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: selectedItem != null ? const Color(0xFF3D98F4) : Colors.grey.shade300,
@@ -738,31 +854,31 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                               children: [
                                 Text(
                                   selectedItem['name'] ?? 'Unknown',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w500,
-                                    color: Color(0xFF0D141C),
+                                    color: Theme.of(context).textTheme.headlineMedium?.color,
                                   ),
                                 ),
                                 Text(
                                   selectedItem['partNumber'] ?? '',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF49739C),
+                                    color: Theme.of(context).textTheme.bodySmall?.color,
                                   ),
                                 ),
                               ],
                             ),
                           ),
                         ] else ...[
-                          const Icon(Icons.add_shopping_cart, color: Color(0xFF49739C)),
+                          Icon(Icons.add_shopping_cart, color: Theme.of(context).textTheme.bodySmall?.color),
                           const SizedBox(width: 8),
-                          const Text(
+                          Text(
                             'Select Inventory Item',
-                            style: TextStyle(color: Color(0xFF49739C)),
+                            style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
                           ),
                         ],
                         const Spacer(),
-                        const Icon(Icons.arrow_drop_down, color: Color(0xFF49739C)),
+                        Icon(Icons.arrow_drop_down, color: Theme.of(context).textTheme.bodySmall?.color),
                       ],
                     ),
                   ),
@@ -786,11 +902,11 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Quantity',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF49739C),
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -812,14 +928,19 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                             width: 50,
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? const Color(0xFF1A1A1A)
+                                  : Colors.white,
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
                             child: Text(
                               '${lineItem['quantity']}',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(fontWeight: FontWeight.w500),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                color: Theme.of(context).textTheme.headlineMedium?.color,
+                              ),
                             ),
                           ),
                           IconButton(
@@ -849,11 +970,11 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Unit Price',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF49739C),
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -861,15 +982,17 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFF1A1A1A)
+                              : Colors.white,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: Colors.grey.shade300),
                         ),
                         child: Text(
                           formatWithCurrency(context, lineItem['unitPrice'].toDouble()),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF0D141C),
+                            color: Theme.of(context).textTheme.headlineMedium?.color,
                           ),
                         ),
                       ),
@@ -882,11 +1005,11 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Total',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF49739C),
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -927,7 +1050,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
           Text(
             label,
             style: TextStyle(
-              color: const Color(0xFF49739C),
+              color: Theme.of(context).textTheme.bodySmall?.color,
               fontSize: fontSize,
               fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
             ),
@@ -935,7 +1058,7 @@ class _GenerateInvoiceScreenState extends State<GenerateInvoiceScreen> {
           Text(
             formatWithCurrency(context, amount),
             style: TextStyle(
-              color: const Color(0xFF0D141C),
+              color: Theme.of(context).textTheme.headlineMedium?.color,
               fontSize: fontSize,
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             ),

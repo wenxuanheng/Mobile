@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'firebase_invoice_service.dart'; // Import Firebase service
 import 'currency.dart';
+import 'invoice_validation.dart'; // Import validation service
 
 // Define a callback for when an invoice is updated
 typedef OnInvoiceUpdated = void Function(Map<String, dynamic> updatedInvoice);
@@ -296,19 +297,7 @@ class _InvoiceBillingScreenState extends State<InvoiceBillingScreen> {
                         borderSide: BorderSide(color: Theme.of(context).primaryColor, width: 2),
                       ),
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter an amount';
-                      }
-                      final amount = double.tryParse(value);
-                      if (amount == null || amount <= 0) {
-                        return 'Please enter a valid positive number';
-                      }
-                      if (amount > _getRemainingAmount() + 0.001) { // Add a small tolerance for floating point
-                        return 'Amount exceeds remaining due';
-                      }
-                      return null;
-                    },
+                    validator: (value) => InvoiceValidation.validatePaymentAmount(value, _getRemainingAmount()),
                     style: TextStyle(color: Theme.of(context).textTheme.headlineMedium?.color),
                   ),
                   const SizedBox(height: 20),

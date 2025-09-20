@@ -249,22 +249,24 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                 _filterInvoices();
               },
               decoration: InputDecoration(
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search,
-                  color: Color(0xFF49739C),
+                  color: Theme.of(context).textTheme.bodySmall?.color,
                   size: 24,
                 ),
                 hintText: 'Search invoices',
-                hintStyle: const TextStyle(color: Color(0xFF49739C)),
+                hintStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
                 filled: true,
-                fillColor: const Color(0xFFE7EDF4),
+                fillColor: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF2A2A2A)
+                    : const Color(0xFFE7EDF4),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide.none,
                 ),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
-                  icon: const Icon(Icons.clear, color: Color(0xFF49739C)),
+                  icon: Icon(Icons.clear, color: Theme.of(context).textTheme.bodySmall?.color),
                   onPressed: () {
                     _searchController.clear();
                     setState(() {
@@ -278,7 +280,12 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             ),
           ),
           _buildStatusFilterSection(),
-          const Divider(color: Color(0xFFCEDBE8), height: 1),
+          Divider(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.grey.shade700
+                : const Color(0xFFCEDBE8),
+            height: 1,
+          ),
           Expanded(
             child: _isLoading
                 ? const Center(
@@ -294,7 +301,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                   Icon(
                     Icons.receipt_long_outlined,
                     size: 64,
-                    color: Colors.grey.shade400,
+                    color: Theme.of(context).textTheme.bodySmall?.color,
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -302,7 +309,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                         ? 'No invoices found matching "$_searchQuery"'
                         : 'No invoices found',
                     style: TextStyle(
-                      color: Colors.grey.shade600,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                       fontSize: 16,
                     ),
                   ),
@@ -385,10 +392,12 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? statusColor : Colors.white,
+          color: isSelected ? statusColor : Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? statusColor : const Color(0xFFE5E7EB),
+            color: isSelected ? statusColor : Theme.of(context).brightness == Brightness.dark
+                ? Colors.grey.shade700
+                : const Color(0xFFE5E7EB),
             width: 1,
           ),
           boxShadow: isSelected ? [
@@ -427,6 +436,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? Colors.white.withValues(alpha: 0.2)
+                    : Theme.of(context).brightness == Brightness.dark
+                    ? statusColor.withValues(alpha: 0.2)
                     : statusColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),

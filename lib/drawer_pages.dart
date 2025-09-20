@@ -915,7 +915,7 @@ class BranchesPage extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'Find the nearest Stitch Design branch',
+            'Find the nearest Gearshift Management branch',
             style: TextStyle(
               color: Colors.white70,
               fontSize: 16,
